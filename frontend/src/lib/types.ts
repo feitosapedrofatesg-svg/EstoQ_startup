@@ -395,3 +395,10 @@ export interface NotaFiscalDTO {
   numero: string; serie: string; emissao: string | null; valorTotal: number; confirmada: boolean;
   avisos: string[]; itens: ItemNotaFiscalDTO[];
 }
+
+export interface EtiquetaNotaDTO {
+  itemId: number;
+  quantidadeRecebida: number;
+  unidadeRecebida: string;
+  lote: LoteDTO;
+}

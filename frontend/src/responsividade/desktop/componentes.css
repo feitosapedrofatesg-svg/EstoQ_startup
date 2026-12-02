@@ -167,9 +167,35 @@ code {
 }
 
 .topbar__menu {
-  display: none;
+  display: grid;
+  flex: none;
   width: 44px;
   height: 44px;
+}
+
+.shell__menu-toggle {
+  position: fixed;
+  top: 10px;
+  left: 264px;
+  z-index: 41;
+  width: 32px;
+  height: 40px;
+  padding: 0;
+  justify-content: center;
+  border-left: 0;
+  border-radius: 0 8px 8px 0;
+}
+
+.shell--menu-recolhido .shell__menu-toggle {
+  left: 0;
+}
+
+@media (any-pointer: coarse) {
+  .shell__menu-toggle {
+    width: 44px;
+    height: 44px;
+    top: 8px;
+  }
 }
 
 .topbar__spacer {
@@ -449,6 +475,10 @@ code {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   column-gap: 16px;
+  align-items: end;
+}
+
+.entrada-quantidade {
   align-items: end;
 }
 

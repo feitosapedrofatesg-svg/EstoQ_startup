@@ -596,10 +596,20 @@ class TenantIsolamentoIntegrationTest {
         long categoriaA = criarCategoria(a, "Alimentos");
         var documento = NotaFiscalExemplo.xml(NotaFiscalExemplo.CHAVE, "Arroz", "AR1", "KG", "2", "20.00");
         var notaA = lerNota(a, documento);
+        mvc.perform(get("/api/notas-fiscais/" + notaA.id() + "/etiquetas").session(a)).andExpect(status().isConflict());
         mvc.perform(post("/api/notas-fiscais/" + notaA.id() + "/confirmar").session(a).with(csrf())
                 .contentType(MediaType.APPLICATION_JSON).content(confirmarNota(notaA,categoriaA)))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.confirmada").value(true));
         mvc.perform(get("/api/notas-fiscais/" + notaA.id()).session(b)).andExpect(status().isNotFound());
+        mvc.perform(get("/api/notas-fiscais/" + notaA.id() + "/etiquetas").session(b)).andExpect(status().isNotFound());
+        var movimentosAntes = banco.queryForObject("select count(*) from movimentacoes", Long.class);
+        mvc.perform(get("/api/notas-fiscais/" + notaA.id() + "/etiquetas").session(a))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].itemId").value(notaA.itens().getFirst().id()))
+                .andExpect(jsonPath("$[0].quantidadeRecebida").value(2))
+                .andExpect(jsonPath("$[0].lote.produtoNome").value("Arroz"))
+                .andExpect(jsonPath("$[0].lote.codigo").isNotEmpty());
+        org.junit.jupiter.api.Assertions.assertEquals(movimentosAntes, banco.queryForObject("select count(*) from movimentacoes", Long.class));
         var notaB = lerNota(b, documento);
         org.junit.jupiter.api.Assertions.assertNotEquals(notaA.id(),notaB.id());
         org.junit.jupiter.api.Assertions.assertNull(notaB.itens().getFirst().produtoId());
@@ -611,6 +621,91 @@ class TenantIsolamentoIntegrationTest {
                 .contentType(MediaType.APPLICATION_JSON).content(confirmarNota(notaB,categoriaA))).andExpect(status().isNotFound());
         mvc.perform(get("/api/produtos?size=100").session(b)).andExpect(jsonPath("$.totalElements").value(0));
         mvc.perform(get("/api/estoque").session(a)).andExpect(jsonPath("$[0].saldoAtual").value(2));
+    }
+
+    @Test
+    void colunasOrdenamAntesDaPaginacaoECombinamFiltrosSemMisturarRestaurantes() throws Exception {
+        registrar("Colunas A", "colunas-a@teste.com", "Teste@12345");
+        var a = login("colunas-a@teste.com", "Teste@12345");
+        long categoria = criarCategoria(a, "Categoria das colunas");
+        long outra = criarCategoria(a, "Outra categoria das colunas");
+        var zeta = postarJson(a, "/api/produtos", Map.of("nome", "Zeta", "categoriaId", categoria, "unidadeMedida", "KG"), 201);
+        var alfa = postarJson(a, "/api/produtos", Map.of("nome", "Alfa", "categoriaId", categoria, "unidadeMedida", "KG"), 201);
+        var zero = postarJson(a, "/api/produtos", Map.of("nome", "Meio", "categoriaId", outra, "unidadeMedida", "UN"), 201);
+        var perto = postarJson(a, "/api/produtos", Map.of("nome", "Perto", "categoriaId", categoria, "unidadeMedida", "KG"), 201);
+        var parametroPerto = json.readValue(mvc.perform(get("/api/parametros-estoque/por-produto/" + perto.get("id").asLong()).session(a))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString(), com.estoq.business.parametrosEstoque.ParametroEstoqueDTO.class);
+        parametroPerto.setDiasAlertaVencimento(7);
+        mvc.perform(put("/api/parametros-estoque/" + parametroPerto.getId()).session(a).with(csrf()).contentType(MediaType.APPLICATION_JSON)
+                .content(json.writeValueAsString(parametroPerto))).andExpect(status().isOk());
+        var hoje = java.time.LocalDate.now(java.time.ZoneId.of("America/Sao_Paulo"));
+        postarJson(a, "/api/entradas", Map.of("produtoId", zeta.get("id").asLong(), "quantidade", 2, "valorTotalPago", 20, "unidadeCompra", "KG", "dataValidade", hoje.minusDays(1).toString()), 201);
+        postarJson(a, "/api/entradas", Map.of("produtoId", alfa.get("id").asLong(), "quantidade", 10, "valorTotalPago", 50, "unidadeCompra", "KG", "dataValidade", hoje.plusDays(30).toString()), 201);
+        postarJson(a, "/api/entradas", Map.of("produtoId", perto.get("id").asLong(), "quantidade", 3, "valorTotalPago", 12, "unidadeCompra", "KG", "dataValidade", hoje.plusDays(2).toString()), 201);
+
+        mvc.perform(get("/api/estoque/pagina?ordenar=saldo&direcao=desc&size=1").session(a))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.totalElements").value(4))
+                .andExpect(jsonPath("$.content[0].produtoNome").value("Alfa")).andExpect(jsonPath("$.content[0].saldoAtual").value(10));
+        mvc.perform(get("/api/estoque/pagina?ordenar=saldo&direcao=desc&size=1&page=1").session(a))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.content[0].produtoNome").value("Perto"));
+        mvc.perform(get("/api/estoque/pagina?categoriaId=" + categoria + "&unidade=KG&ordenar=produto&direcao=asc").session(a))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.totalElements").value(3)).andExpect(jsonPath("$.valorTotal").value(82))
+                .andExpect(jsonPath("$.content[0].produtoNome").value("Alfa"));
+        mvc.perform(get("/api/estoque/pagina?situacao=VENCIDO").session(a)).andExpect(status().isOk()).andExpect(jsonPath("$.content[0].produtoNome").value("Zeta"));
+        mvc.perform(get("/api/estoque/pagina?situacao=PROXIMO").session(a)).andExpect(status().isOk()).andExpect(jsonPath("$.content[0].produtoNome").value("Perto"));
+        mvc.perform(get("/api/estoque/pagina?situacao=OK").session(a)).andExpect(status().isOk()).andExpect(jsonPath("$.totalElements").value(1)).andExpect(jsonPath("$.content[0].produtoNome").value("Alfa"));
+        mvc.perform(get("/api/estoque/pagina?situacao=BAIXO").session(a)).andExpect(status().isOk()).andExpect(jsonPath("$.totalElements").value(2));
+        mvc.perform(get("/api/estoque/pagina?situacao=ABERTO").session(a)).andExpect(status().isOk()).andExpect(jsonPath("$.totalElements").value(0));
+        mvc.perform(get("/api/estoque/pagina?saldo=ZERO").session(a)).andExpect(status().isOk()).andExpect(jsonPath("$.content[0].produtoNome").value("Meio"));
+        mvc.perform(get("/api/estoque/pagina?ordenar=situacao").session(a)).andExpect(status().isOk()).andExpect(jsonPath("$.content[0].produtoNome").value("Zeta")).andExpect(jsonPath("$.content[1].produtoNome").value("Perto"));
+        for (String coluna : List.of("produto", "categoria", "unidade", "saldo", "valor", "minimo", "situacao"))
+            mvc.perform(get("/api/estoque/pagina?ordenar=" + coluna + "&direcao=desc").session(a)).andExpect(status().isOk());
+
+        mvc.perform(get("/api/produtos?ordenar=saldo&direcao=desc&size=1&page=1&categoriaId=" + categoria + "&unidade=KG").session(a))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.totalElements").value(3)).andExpect(jsonPath("$.content[0].nome").value("Perto"));
+        mvc.perform(delete("/api/produtos/" + zero.get("id").asLong()).session(a).with(csrf())).andExpect(status().isNoContent());
+        mvc.perform(get("/api/produtos?ordenar=produto&ativo=INATIVOS&saldo=ZERO").session(a))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.totalElements").value(1)).andExpect(jsonPath("$.content[0].nome").value("Meio"));
+        mvc.perform(get("/api/produtos?ordenar=produto").session(a)).andExpect(status().isOk()).andExpect(jsonPath("$.totalElements").value(3));
+        mvc.perform(get("/api/estoque/pagina?ordenar=senha").session(a)).andExpect(status().isBadRequest());
+        mvc.perform(get("/api/produtos?ordenar=saldo&direcao=invalida").session(a)).andExpect(status().isBadRequest());
+        registrar("Colunas B", "colunas-b@teste.com", "Teste@12345");
+        var b = login("colunas-b@teste.com", "Teste@12345");
+        mvc.perform(get("/api/estoque/pagina?categoriaId=" + categoria + "&ordenar=saldo").session(b)).andExpect(status().isOk()).andExpect(jsonPath("$.totalElements").value(0));
+        mvc.perform(get("/api/produtos?ordenar=saldo&categoriaId=" + categoria).session(b)).andExpect(status().isOk()).andExpect(jsonPath("$.totalElements").value(0));
+        mvc.perform(get("/api/estoque/pagina?ordenar=saldo&direcao=desc").session(a)).andExpect(status().isOk()).andExpect(jsonPath("$.content[0].produtoNome").value("Alfa"));
+    }
+
+    @Test
+    void etiquetasDaNotaRespeitamItensSelecionadosELotesDoMesmoProduto() throws Exception {
+        registrar("Etiquetas", "etiquetas@teste.com", "LojaA@12345");
+        var sessao = login("etiquetas@teste.com", "LojaA@12345");
+        long categoria = criarCategoria(sessao, "Alimentos");
+        var documento = NotaFiscalExemplo.xml(NotaFiscalExemplo.CHAVE, "Arroz", "AR1", "KG", "2", "20.00")
+                .replace("<total>", """
+                    <det nItem="2"><prod><cProd>AR2</cProd><xProd>Arroz</xProd><uCom>KG</uCom><qCom>3</qCom><vProd>20.00</vProd><vDesc>0.00</vDesc></prod></det>
+                    <det nItem="3"><prod><cProd>F1</cProd><xProd>Feijao</xProd><uCom>KG</uCom><qCom>1</qCom><vProd>10.00</vProd><vDesc>0.00</vDesc></prod></det>
+                    <total>
+                    """).replace("<vProd>20.00</vProd><vNF>20.00</vNF>", "<vProd>50.00</vProd><vNF>50.00</vNF>");
+        var nota = lerNota(sessao, documento);
+        var decisoes = nota.itens().stream().map(i -> new com.estoq.business.notasFiscais.ConfirmarNotaDTO.Item(
+                i.id(), i.numero() != 3, null, i.nomeProduto(), categoria, i.unidadeEstoque(),
+                i.numero() == 2 ? new java.math.BigDecimal("4") : i.quantidadeNota(),
+                java.math.BigDecimal.ONE, i.valorEntrada(), java.time.LocalDate.of(2027, 12, 31), true, true, "FAB-" + i.numero())).toList();
+        var body = json.writeValueAsString(new com.estoq.business.notasFiscais.ConfirmarNotaDTO(nota.version(), decisoes, true));
+        mvc.perform(post("/api/notas-fiscais/" + nota.id() + "/confirmar").session(sessao).with(csrf())
+                .contentType(MediaType.APPLICATION_JSON).content(body)).andExpect(status().isOk());
+        var resultado = mvc.perform(get("/api/notas-fiscais/" + nota.id() + "/etiquetas").session(sessao))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(2))
+                .andExpect(jsonPath("$[0].quantidadeRecebida").value(2))
+                .andExpect(jsonPath("$[1].quantidadeRecebida").value(4))
+                .andExpect(jsonPath("$[0].lote.loteFabricante").value("FAB-1"))
+                .andExpect(jsonPath("$[1].lote.loteFabricante").value("FAB-2"))
+                .andExpect(jsonPath("$[0].lote.dataValidade").value("2027-12-31")).andReturn();
+        var etiquetas = json.readTree(resultado.getResponse().getContentAsString());
+        assertThat(etiquetas.get(0).get("lote").get("id").asLong()).isNotEqualTo(etiquetas.get(1).get("lote").get("id").asLong());
+        assertThat(etiquetas.get(0).get("lote").get("produtoId").asLong()).isEqualTo(etiquetas.get(1).get("lote").get("produtoId").asLong());
+        mvc.perform(get("/api/estoque").session(sessao)).andExpect(jsonPath("$[0].saldoAtual").value(6));
     }
 
     @Test

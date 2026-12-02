@@ -149,3 +149,14 @@ as gravações de contagem continuam dependendo da resposta do backend.
 - `frontend/src/styles.css`: breakpoints, espaçamentos, navegação, filtros, calendário, modais e regras mobile da contagem.
 - `frontend/src/pages/Balanco.tsx`: estrutura responsiva da lista de itens e ação de confirmação do balanço.
 - `frontend/src/components/Layout.tsx`: estrutura da sidebar, botão de menu e fechamento da navegação.
+
+
+## Ajustes de 02/12/2026
+
+No desktop, o conteúdo usa toda a largura disponível após o menu. Uma aba com chevron, presa à borda do menu, permite recolher ou expandir a navegação. A preferência é salva em `estoq.menuRecolhido` no navegador. O botão de celular continua abrindo o menu sobre a página; Escape e clique fora o fecham e devolvem o foco ao acionador.
+
+Os títulos das tabelas de Estoque e Catálogo abrem um menu com ordenação e filtros da coluna. O menu acompanha a posição do título, respeita os limites da janela e permite pesquisar opções. Em telas de até 1024 px, os mesmos controles aparecem acima dos cartões; os rótulos das células continuam disponíveis.
+
+Na entrada, unidade e quantidade ficam alinhadas pela base dos campos. Em Movimentações, usuário, datas e atualização compartilham altura de 52 px; no celular as datas dividem duas colunas, com usuário e atualização em linhas inteiras.
+
+A lista de etiquetas da nota possui rolagem própria para notas extensas e mantém as ações do diálogo acessíveis. Os testes cobrem desktop, menu recolhido, celular, filtros de coluna e impressão; a geometria de Movimentações também foi conferida com zoom de 100% e 125%.

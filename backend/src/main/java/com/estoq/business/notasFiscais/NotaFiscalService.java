@@ -36,6 +36,8 @@ public class NotaFiscalService {
     private final ICategoriaRepository categorias;
     private final AssociadorCategoriaNota associadorCategoria;
     private final CategoriaAutomaticaNotaService categoriaAutomatica;
+    private final com.estoq.business.movimentacoesEstoque.IMovimentacaoEstoqueRepository movimentacoes;
+    private final com.estoq.business.lotes.LoteAdapter loteAdapter;
 
     @Transactional
     public NotaFiscalDTO analisar(List<MultipartFile> arquivos) {
@@ -115,6 +117,27 @@ public class NotaFiscalService {
 
     public NotaFiscalDTO buscar(Long id) { return adapter.toDto(encontrar(id)); }
 
+    public List<EtiquetaNotaDTO> etiquetas(Long id) {
+        var nota = encontrar(id);
+        if (!nota.isConfirmada())
+            throw new ConflictException("Confirme a entrada da nota antes de imprimir as etiquetas.");
+        var itens = nota.getItens().stream().filter(ItemNotaFiscalModel::isSelecionado)
+                .sorted(Comparator.comparingInt(ItemNotaFiscalModel::getNumero)).toList();
+        var ids = itens.stream().map(ItemNotaFiscalModel::getMovimentacaoId).filter(Objects::nonNull).toList();
+        if (itens.isEmpty()) return List.of();
+        if (ids.size() != itens.size())
+            throw new ConflictException("Não foi possível localizar os lotes de todos os itens desta entrada.");
+        var porId = new HashMap<Long, com.estoq.business.entradas.EntradaModel>();
+        movimentacoes.entradasParaEtiquetas(ids, nota.getRestauranteId()).forEach(m -> porId.put(m.getId(), m));
+        return itens.stream().map(item -> {
+            var movimento = porId.get(item.getMovimentacaoId());
+            if (movimento == null)
+                throw new ConflictException("Não foi possível localizar os lotes de todos os itens desta entrada.");
+            return new EtiquetaNotaDTO(item.getId(), item.getQuantidadeNota(), item.getUnidadeNota(),
+                    loteAdapter.toDto(movimento.getLote()));
+        }).toList();
+    }
+
     @Transactional
     public NotaFiscalDTO confirmar(Long id, ConfirmarNotaDTO dto) {
         // O bloqueio da nota torna o clique duplo idempotente, mesmo em requisições concorrentes.
@@ -176,6 +199,7 @@ public class NotaFiscalService {
             item.setOrigemCategoria("REVISAO"); item.setRevisarCategoria(false);
             item.setMotivoCategoria("Categoria do produto após a conferência e confirmação da nota.");
             item.setProdutoId(produtoId); item.setCategoriaId(produto.getCategoria().getId()); item.setNomeProduto(produto.getNome());
+            item.setQuantidadeNota(escolha.quantidadeNota());
             item.setUnidadeEstoque(escolha.unidadeEstoque()); item.setFator(escolha.fator());
             item.setQuantidadeEntrada(quantidade); item.setValorEntrada(escolha.valorEntrada());
             item.setLoteFabricante(escolha.loteFabricante()==null || escolha.loteFabricante().isBlank() ? null : escolha.loteFabricante().trim());

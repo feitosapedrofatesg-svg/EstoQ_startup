@@ -1,7 +1,7 @@
 # Documentação do EstoQ
 
-Revisão do índice: **24/10/2026**. Inclui a homologação online, o tema Nutrigo e
-as mudanças recentes de Catálogo e permissões.
+Revisão do índice: **02/12/2026**. Inclui os ajustes de desktop, filtros por
+coluna, etiquetas da entrada por nota fiscal e orientações operacionais.
 
 O EstoQ é uma aplicação web multitenant para estoque, consumo, desperdício,
 balanço e CMV de restaurantes. Cada restaurante compartilha seus dados entre
@@ -11,6 +11,7 @@ as próprias sessões e permanece isolado dos demais. O sistema exige conexão.
 
 | Documento | Conteúdo |
 | --- | --- |
+| [Melhorias de 02/12/2026](MELHORIAS_2026_12_02.md) | Escopo da candidata, validação e cuidados operacionais. |
 | [Correções de segurança e estoque](REVISAO_SEGURANCA_2026_10_18.md) | Anexo de 18/10 com mudanças, API e tarefas operacionais. |
 | [Constituição](CONSTITUICAO.md) | Requisitos, regras e permissões consolidados; correspondente ao Word. |
 | [Contrato de desenvolvimento](CONTRATO_DESENVOLVIMENTO.md) | Padrão de camadas, responsabilidades e critérios para evoluir o código. |

@@ -32,6 +32,7 @@ public class EstoqueService {
     private final IProdutoRepository produtos;
     private final IProdutoAbertoRepository abertos;
     private final com.estoq.business.lotes.LoteService lotesService;
+    private final ConsultaTabelaProdutos consultaTabela;
 
     /** RN02/RN11: restante aberto já está no lote; nunca somá-lo outra vez. */
     public BigDecimal obterSaldo(Long produtoId) {
@@ -49,7 +50,8 @@ public class EstoqueService {
     }
 
     public List<EstoqueDTO> listar(boolean somenteAbertos, boolean somenteBaixo) {
-        return adaptar(produtos.findAllByAtivoTrue(), somenteAbertos, somenteBaixo);
+        return adaptar(produtos.findAllByAtivoTrue(), somenteAbertos, somenteBaixo).stream()
+                .sorted(Comparator.comparing(EstoqueDTO::produtoNome, String.CASE_INSENSITIVE_ORDER).thenComparing(EstoqueDTO::produtoId)).toList();
     }
 
     private List<EstoqueDTO> adaptar(List<ProdutoModel> lista, boolean somenteAbertos, boolean somenteBaixo) {
@@ -73,23 +75,26 @@ public class EstoqueService {
                     money(pos == null ? null : pos.getValor()), minimo, medio, maximo, abaixo,
                     idsAbertos.contains(p.getId()), vencidos.contains(p.getId()), proximos.contains(p.getId()));
         }).filter(d -> !somenteAbertos || d.possuiItensAbertos()).filter(d -> !somenteBaixo || d.abaixoDoMinimo())
-                .sorted(Comparator.comparing(EstoqueDTO::produtoNome, String.CASE_INSENSITIVE_ORDER).thenComparing(EstoqueDTO::produtoId)).toList();
+                .toList();
     }
     public record Pagina(List<EstoqueDTO> content, int number, int size, long totalElements, int totalPages, BigDecimal valorTotal) {}
     public Pagina pagina(String q, boolean abertos, boolean baixo, String situacao, int pagina, int tamanho) {
-        validarSituacao(situacao);
-        var pedido = org.springframework.data.domain.PageRequest.of(Math.max(0,pagina), Math.clamp(tamanho,1,100),
-            org.springframework.data.domain.Sort.by("nome").ascending().and(org.springframework.data.domain.Sort.by("id")));
-        var resultado = produtos.estoqueFiltrado(q.trim(),abertos,baixo,situacao,horario.hoje(),pedido);
-        var ids = new HashSet<>(produtos.idsEstoque(q.trim(),abertos,baixo,situacao,horario.hoje()));
+        return pagina(q, abertos, baixo, situacao, null, null, "TODOS", "produto", "asc", pagina, tamanho);
+    }
+    public Pagina pagina(String q, boolean abertos, boolean baixo, String situacao, Long categoriaId, UnidadeMedida unidade,
+            String saldo, String ordenar, String direcao, int pagina, int tamanho) {
+        var filtro = new ConsultaTabelaProdutos.Filtro(q, categoriaId, unidade, "ATIVOS", situacao, saldo, abertos, baixo, false);
+        var resultado = consultaTabela.pagina(filtro, ordenar, direcao, pagina, tamanho);
+        var ids = new HashSet<>(consultaTabela.ids(filtro));
         var total = posicoes().values().stream().filter(p -> ids.contains(p.getProdutoId()))
             .map(p -> money(p.getValor())).reduce(BigDecimal.ZERO,BigDecimal::add);
-        return new Pagina(adaptar(resultado.getContent(),false,false),pedido.getPageNumber(),pedido.getPageSize(),
+        return new Pagina(adaptar(resultado.getContent(),false,false),resultado.getNumber(),resultado.getSize(),
             resultado.getTotalElements(),resultado.getTotalPages(),money(total));
     }
     public List<EstoqueDTO> filtrar(String q, boolean abertos, boolean baixo, String situacao) {
         validarSituacao(situacao);
-        return adaptar(produtos.estoqueFiltrado(q.trim(),abertos,baixo,situacao,horario.hoje(),org.springframework.data.domain.Pageable.unpaged()).getContent(),false,false);
+        return adaptar(produtos.estoqueFiltrado(q.trim(),abertos,baixo,situacao,horario.hoje(),org.springframework.data.domain.Pageable.unpaged()).getContent(),false,false).stream()
+            .sorted(Comparator.comparing(EstoqueDTO::produtoNome, String.CASE_INSENSITIVE_ORDER).thenComparing(EstoqueDTO::produtoId)).toList();
     }
     private void validarSituacao(String situacao) {
         if (!java.util.Set.of("TODOS","VENCIDO","PROXIMO").contains(situacao))

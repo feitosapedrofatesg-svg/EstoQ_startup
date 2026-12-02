@@ -17,6 +17,8 @@ public class NotaFiscalController {
     }
     @GetMapping("/{id}")
     public NotaFiscalDTO buscar(@PathVariable Long id) { return service.buscar(id); }
+    @GetMapping("/{id}/etiquetas")
+    public List<EtiquetaNotaDTO> etiquetas(@PathVariable Long id) { return service.etiquetas(id); }
     @PostMapping("/{id}/confirmar")
     public NotaFiscalDTO confirmar(@PathVariable Long id, @Valid @RequestBody ConfirmarNotaDTO dto) {
         return service.confirmar(id, dto);

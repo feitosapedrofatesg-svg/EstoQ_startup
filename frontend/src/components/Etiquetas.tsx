@@ -2,27 +2,13 @@ import { traduzir } from "../lib/i18n";
 import { useEffect, useRef, useState } from "react";
 import { Modal, Button, NumberField, AlertBanner } from "./UI";
 import { useFetch } from "../lib/hooks";
-import { fmtDate } from "../lib/format";
+import { montarEtiquetasEmLote } from "../lib/impressaoEtiquetas";
 import type { LoteDTO } from "../lib/types";
 import { t } from "../lib/i18n";
 
 export interface MedidasEtiqueta { largura:number; altura:number; margem:number; quantidade:number }
 export function montarEtiquetas(doc:Document,lote:LoteDTO,m:MedidasEtiqueta) {
-  if(!lote.codigo || !lote.produtoNome)throw new Error(t("Produto ou lote não informado. Atualize o registro antes de imprimir."));
-  if(!Number.isInteger(m.quantidade)||m.quantidade<1||m.quantidade>500||m.largura<30||m.largura>200||m.altura<20||m.altura>200||m.margem<0||m.largura-2*m.margem<20||m.altura-2*m.margem<15)
-    throw new Error(t("Confira quantidade e dimensões da etiqueta."));
-  doc.open();doc.write('<!doctype html><html><head></head><body></body></html>');doc.close();
-  doc.title=t("Etiquetas");doc.documentElement.lang=document.documentElement.lang;
-  const css=doc.createElement("style");css.textContent=`@page{size:${m.largura}mm ${m.altura}mm;margin:0}html,body{margin:0;padding:0;color:#000;background:#fff;font-family:Arial,sans-serif;font-size:10pt}.etiqueta{box-sizing:border-box;width:${m.largura}mm;height:${m.altura}mm;padding:${m.margem}mm;break-after:page;page-break-after:always;overflow:hidden}.etiqueta:last-child{break-after:auto;page-break-after:auto}.conteudo{width:100%;height:100%;overflow-wrap:anywhere;line-height:1.2}strong{display:block;font-size:1.15em;margin-bottom:1mm}p{margin:0 0 1mm}@media screen{.etiqueta{outline:1px dashed #888;margin-bottom:2mm}}`;
-  doc.head.append(css);
-  for(let n=0;n<m.quantidade;n++) {
-    const etiqueta=doc.createElement("section");etiqueta.className="etiqueta";
-    const conteudo=doc.createElement("div");conteudo.className="conteudo";etiqueta.append(conteudo);
-    for(const [tag,valor] of [["strong",lote.produtoNome],["p",`${t("Lote")}: ${lote.codigo}${lote.loteFabricante?` · ${lote.loteFabricante}`:""}`],["p",`${t("Validade")}: ${lote.dataValidade?fmtDate(lote.dataValidade):t("Não informada")}`]]) {
-      const el=doc.createElement(tag);el.textContent=valor;conteudo.append(el);
-    }
-    doc.body.append(etiqueta);
-  }
+  montarEtiquetasEmLote(doc, [{ lote, quantidade: m.quantidade }], m, "individual");
 }
 export function ajustarEtiquetas(doc:Document) {
   for(const conteudo of doc.querySelectorAll<HTMLElement>(".conteudo")) {

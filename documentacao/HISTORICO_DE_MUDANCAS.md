@@ -1,5 +1,15 @@
 # Histórico de mudanças do EstoQ
 
+## 02/12/2026 — desktop, colunas e etiquetas da nota fiscal
+
+- Conteúdo ocupa a largura disponível no desktop; aba lateral permite recolher e expandir o menu e mantém a preferência local.
+- Unidade e quantidade alinhadas na entrada; filtros de Movimentações com alturas e posições consistentes.
+- Estoque e Catálogo permitem ordenar e filtrar pelos títulos das colunas, incluindo categorias cadastradas, unidade, saldo e situação. A ordenação precede a paginação no backend.
+- Confirmação da nota oferece uma lista de etiquetas dos itens recebidos, com quantidades ajustáveis e impressão conjunta em A4 ou formato individual.
+- Consulta de etiquetas respeita o restaurante e o lote exato da entrada; imprimir novamente não movimenta estoque.
+- Conta ADMIN adicional exclusiva do desenvolvimento e script manual para realinhar sequências após cargas locais.
+- Contratos, limites, validação e publicação descritos em [Melhorias de 02/12/2026](MELHORIAS_2026_12_02.md).
+
 ## 27/11/2026 — exportação centralizada em Relatórios
 
 Removido o botão Planilha da tela Estoque, conforme solicitação. A exportação

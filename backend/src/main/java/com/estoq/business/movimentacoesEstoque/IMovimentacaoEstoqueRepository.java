@@ -14,6 +14,10 @@ import java.util.List;
 
 public interface IMovimentacaoEstoqueRepository extends IGenericRepository<MovimentacaoEstoqueModel> {
 
+        @EntityGraph(attributePaths = { "lote", "lote.produto", "lote.produto.parametro" })
+        @Query("select m from EntradaModel m where m.id in :ids and m.restauranteId=:restauranteId")
+        List<EntradaModel> entradasParaEtiquetas(List<Long> ids, Long restauranteId);
+
         @EntityGraph(attributePaths = { "produto", "lote", "usuario", "produtoAberto" })
         @Query("select e from EntradaModel e where e.dataHora < :corte order by e.dataHora, e.id")
         List<EntradaModel> entradasAntesDe(LocalDateTime corte);

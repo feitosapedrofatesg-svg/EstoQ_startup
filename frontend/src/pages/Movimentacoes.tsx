@@ -203,7 +203,7 @@ export function Movimentacoes() {
                 <Input id="mv-fim" type="date" value={fim} onChange={(e) => setFim(e.target.value)} />
               </Field>
             </div>
-            <Button variant="ghost" size="sm" icon="refresh" onClick={() => void refresh()}>
+            <Button className="movimentacoes-atualizar" variant="ghost" size="sm" icon="refresh" onClick={() => void refresh()}>
               {" "}{traduzir("Atualizar")}{" "}</Button>
           </div>
         }
@@ -419,7 +419,7 @@ export function RegisterEntrada({
           <option value="direta">{" "}{traduzir("Quantidade direta")}{" "}</option><option value="embalagem">{" "}{traduzir("Por embalagem")}{" "}</option>
         </Select>
       </Field>
-      <div className="form-grid-2">
+      <div className="form-grid-2 entrada-quantidade">
         <NumberField
           label={porEmbalagem ? traduzir("Quantidade de embalagens") : traduzir("Quantidade")}
           value={quantidade}
@@ -429,24 +429,28 @@ export function RegisterEntrada({
           suffix={porEmbalagem ? "embalagens" : unidadeCompra}
           error={error && quantidade && quantidade <= 0 ? error : null}
         />
-        <Select
-          disabled={porEmbalagem}
-          value={porEmbalagem ? "UN" : unidadeCompra}
-          onChange={(e) => setUnidadeCompra(e.target.value as UnidadeMedida)}
-          aria-label={traduzir("Unidade da compra")}
-        >
-          {(porEmbalagem ? ["UN"] : compativeis(unidadeEstoque)).map((u) => (
-            <option key={u} value={u}>
-              {u === "UN" ? traduzir("Unidade (UN)") : u}
-            </option>
-          ))}
-        </Select>
+        <Field label={traduzir("Unidade da compra")} htmlFor="entrada-unidade-compra">
+          <Select
+            id="entrada-unidade-compra"
+            disabled={porEmbalagem}
+            value={porEmbalagem ? "UN" : unidadeCompra}
+            onChange={(e) => setUnidadeCompra(e.target.value as UnidadeMedida)}
+          >
+            {(porEmbalagem ? ["UN"] : compativeis(unidadeEstoque)).map((u) => (
+              <option key={u} value={u}>
+                {u === "UN" ? traduzir("Unidade (UN)") : u}
+              </option>
+            ))}
+          </Select>
+        </Field>
       </div>
-      {porEmbalagem && <div className="form-grid-2">
+      {porEmbalagem && <div className="form-grid-2 entrada-quantidade">
         <NumberField label={traduzir("Conteúdo de cada embalagem")} value={conteudoEmbalagem} onValue={setConteudoEmbalagem} min={0} suffix={unidadeConteudo} />
-        <Select aria-label={traduzir("Unidade do conteúdo")} value={unidadeConteudo} onChange={e => setUnidadeConteudo(e.target.value as UnidadeMedida)}>
-          {compativeis(unidadeEstoque).map(u => <option key={u} value={u}>{u}</option>)}
-        </Select>
+        <Field label={traduzir("Unidade do conteúdo")} htmlFor="entrada-unidade-conteudo">
+          <Select id="entrada-unidade-conteudo" value={unidadeConteudo} onChange={e => setUnidadeConteudo(e.target.value as UnidadeMedida)}>
+            {compativeis(unidadeEstoque).map(u => <option key={u} value={u}>{u}</option>)}
+          </Select>
+        </Field>
       </div>}
       {totalEntrada !== null && <p><strong>{" "}{traduzir("Entrada:")}{" "}{fmtNum(totalEntrada)} {unidadeEstoque}</strong></p>}
       {porEmbalagem && unidadeEstoque === "UN" && <p className="muted">{" "}{traduzir("Informe unidades por embalagem: 1 para item avulso ou a quantidade de itens por pacote/caixa. Não informe peso ou volume.")}{" "}</p>}

@@ -49,6 +49,7 @@ test("PLATAFORMA encontra o backup completo", async ({ page }) => {
   await preparar(page, "PLATAFORMA");
   await page.goto("/backup");
   await expect(page.getByRole("heading", { name: "Backup completo da plataforma" })).toBeVisible();
+  await abrirMenu(page);
   await expect(page.getByRole("link", { name: "Backup completo" })).toBeVisible();
 });
 

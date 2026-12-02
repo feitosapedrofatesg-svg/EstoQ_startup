@@ -33,6 +33,7 @@ import type {
   UnidadeMedida,
 } from "../lib/types";
 import { useToast } from "../store/toast";
+import type { DirecaoColuna, OpcoesColuna } from "../components/MenuColuna";
 
 const UNIDADES: UnidadeMedida[] = ["KG", "G", "L", "ML", "UN"];
 
@@ -55,12 +56,22 @@ export function Catalogo() {
   const toast = useToast();
 
   const [pagina, setPagina] = useState(0);
+  const [categoria, setCategoria] = useState("");
+  const [unidade, setUnidade] = useState("");
+  const [ativo, setAtivo] = useState("ATIVOS");
+  const [saldoFiltro, setSaldoFiltro] = useState("");
+  const [ordem, setOrdem] = useState({ coluna: "id", direcao: "desc" as DirecaoColuna });
+  const [ordemCats, setOrdemCats] = useState({ coluna: "nome", direcao: "asc" as DirecaoColuna });
   const busca = useDebounced(search.trim());
-  useEffect(() => { setPagina(0); }, [busca, tab]);
+  useEffect(() => { setPagina(0); }, [busca, tab, categoria, unidade, ativo, saldoFiltro, ordem, ordemCats]);
   const query = `size=50&page=${pagina}&q=${encodeURIComponent(busca)}`;
-  const { data: catsPage, refresh: refreshCats, loading: loadingCats, error: errorCats } = useFetch<Page<CategoriaDTO>>(`/api/categorias?${query}&sort=nome,asc`);
-  const { data: prodsPage, refresh: refreshProds, loading: loadingProds, error: errorProds } = useFetch<Page<ProdutoDTO>>(`/api/produtos?${query}&sort=id,desc`);
-  const { data: todasCats, refresh: refreshTodasCats, error: errorTodasCats } = useTodasPaginas<CategoriaDTO>("/api/categorias?sort=nome,asc");
+  const filtrosProdutos = new URLSearchParams({ ordenar: ordem.coluna, direcao: ordem.direcao, ativo });
+  if (categoria) filtrosProdutos.set("categoriaId", categoria);
+  if (unidade) filtrosProdutos.set("unidade", unidade);
+  if (saldoFiltro) filtrosProdutos.set("saldo", saldoFiltro);
+  const { data: catsPage, refresh: refreshCats, loading: loadingCats, error: errorCats } = useFetch<Page<CategoriaDTO>>(`/api/categorias?${query}&sort=${ordemCats.coluna},${ordemCats.direcao}`);
+  const { data: prodsPage, refresh: refreshProds, loading: loadingProds, error: errorProds } = useFetch<Page<ProdutoDTO>>(`/api/produtos?${query}&${filtrosProdutos}`);
+  const { data: todasCats, refresh: refreshTodasCats, error: errorTodasCats, loading: loadingTodasCats } = useTodasPaginas<CategoriaDTO>("/api/categorias?sort=nome,asc");
   const { data: parametro, loading: loadingParam, error: errorParam } = useFetch<ParametroEstoqueDTO>(
     isAdmin && prodModal.prod ? `/api/parametros-estoque/por-produto/${prodModal.prod.id}` : null);
   const cats = catsPage?.content ?? [];
@@ -72,6 +83,31 @@ export function Catalogo() {
   useEffect(() => {
     if (paginaAtual && pagina >= paginaAtual.totalPages && pagina > 0) setPagina(Math.max(0, paginaAtual.totalPages - 1));
   }, [paginaAtual, pagina]);
+
+  const ordenar = (coluna: string, numerico = false): OpcoesColuna => ({
+    direcao: ordem.coluna === coluna ? ordem.direcao : undefined,
+    ordenar: direcao => { setPagina(0); setOrdem({ coluna, direcao }); },
+    ...(numerico ? { crescente: "Do menor para o maior", decrescente: "Do maior para o menor" } : {}),
+  });
+  const opcoesColunas: Record<number, OpcoesColuna> = {
+    0: ordenar("produto"),
+    1: { ...ordenar("categoria"), filtro: { valor: categoria, alterar: valor => { setPagina(0); setCategoria(valor); },
+      opcoes: [{ valor: "", nome: traduzir("Todas as categorias") }, ...(todasCats ?? []).map(c => ({ valor: String(c.id), nome: c.nome }))],
+      carregando: loadingTodasCats, erro: errorTodasCats, tentarNovamente: () => void refreshTodasCats() } },
+    2: { ...ordenar("unidade"), filtro: { valor: unidade, alterar: valor => { setPagina(0); setUnidade(valor); },
+      opcoes: [{ valor: "", nome: traduzir("Todas as unidades") }, ...UNIDADES.map(u => ({ valor: u, nome: u }))] } },
+    3: ordenar("codigo"),
+    4: { ...ordenar("saldo", true), filtro: { valor: saldoFiltro, alterar: valor => { setPagina(0); setSaldoFiltro(valor); },
+      opcoes: [["", "Todos os saldos"], ["POSITIVO", "Com saldo"], ["ZERO", "Saldo zerado"], ["NEGATIVO", "Saldo negativo"]].map(([valor, nome]) => ({ valor, nome: traduzir(nome) })) } },
+    5: { ...ordenar("situacao"), crescente: "Inativos primeiro", decrescente: "Ativos primeiro", filtro: { valor: ativo === "TODOS" ? "" : ativo,
+      alterar: valor => { setPagina(0); setAtivo(valor || "TODOS"); }, opcoes: [["", "Todas as situações"], ["ATIVOS", "Ativos"], ["INATIVOS", "Inativos"]].map(([valor, nome]) => ({ valor, nome: traduzir(nome) })) } },
+  };
+  const opcoesCategorias = Object.fromEntries(["nome", "descricao"].map((coluna, i) => [i, {
+    direcao: ordemCats.coluna === coluna ? ordemCats.direcao : undefined,
+    ordenar: (direcao: DirecaoColuna) => { setPagina(0); setOrdemCats({ coluna, direcao }); },
+  }]));
+  const personalizado = !!(search || (tab === "produtos" ? categoria || unidade || saldoFiltro || ativo !== "ATIVOS" || ordem.coluna !== "id" || ordem.direcao !== "desc" : ordemCats.coluna !== "nome" || ordemCats.direcao !== "asc"));
+  const limpar = () => { setSearch(""); setCategoria(""); setUnidade(""); setAtivo("ATIVOS"); setSaldoFiltro(""); setOrdem({ coluna: "id", direcao: "desc" }); setOrdemCats({ coluna: "nome", direcao: "asc" }); setPagina(0); };
 
   const doDelete = async (kind: "cat" | "prod", id: number) => {
     setBusy(kind + id);
@@ -144,25 +180,26 @@ export function Catalogo() {
           </div>
         }
       >
+        {personalizado && <div className="table-filtros-ativos">
+          {tab === "produtos" && categoria && <span>{traduzir("Categoria")}: {todasCats?.find(c => String(c.id) === categoria)?.nome ?? categoria}</span>}
+          {tab === "produtos" && unidade && <span>{traduzir("Unidade")}: {unidade}</span>}
+          <Button variant="ghost" size="sm" icon="x" onClick={limpar}>{traduzir("Limpar filtros e ordenação")}</Button>
+        </div>}
         {error && <div role="alert" className="alertbanner alertbanner--bad">{traduzir(error)}</div>}
-        {loading ? (
-          <p className="muted">{" "}{traduzir("Carregando…")}{" "}</p>
-        ) : tab === "produtos" ? (
-          prodRows.length === 0 ? (
-            <EmptyState
-              title={traduzir("Nenhum produto")}
-              text={traduzir("Cadastre os produtos que sua cozinha usa para começar a controlar o estoque.")}
-              action={isAdmin && <Button icon="plus" onClick={() => setProdModal({ open: true, prod: null })}>{" "}{traduzir("Cadastrar produto")}{" "}</Button>}
-            />
-          ) : (
+        {tab === "produtos" ? (
             <DataTable
               caption={traduzir("Produtos cadastrados")}
               headers={[traduzir("Produto"), traduzir("Categoria"), traduzir("Unidade"), traduzir("Código"), traduzir("Saldo"), traduzir("Situação"), ""]}
+              opcoesColunas={opcoesColunas}
             >
+              {!prodRows.length && <tr><td colSpan={7}>{loading ? <p className="muted">{traduzir("Carregando…")}</p> : <EmptyState
+                title={traduzir(personalizado ? "Nada com esses filtros" : "Nenhum produto")}
+                text={traduzir(personalizado ? "Ajuste a busca ou desmarque os filtros para ver mais itens." : "Cadastre os produtos que sua cozinha usa para começar a controlar o estoque.")}
+                action={!personalizado && isAdmin && <Button icon="plus" onClick={() => setProdModal({ open: true, prod: null })}>{traduzir("Cadastrar produto")}</Button>} />}</td></tr>}
               {prodRows.map((p) => (
                 <tr key={p.id}>
                   <td>
-                    <Button variant="link" onClick={() => setProdModal({ open: true, prod: p })}>
+                    <Button variant="link" disabled={!p.ativo} onClick={() => setProdModal({ open: true, prod: p })}>
                       {p.nome}
                     </Button>
                   </td>
@@ -172,7 +209,7 @@ export function Catalogo() {
                   <td>{p.saldoAtual ? `${fmtNum(p.saldoAtual)} ${p.unidadeMedida}` : "0"}</td>
                   <td>{p.ativo ? <StatusBadge label={traduzir("Ativo")} tone="good" /> : <StatusBadge label={traduzir("Inativo")} tone="neutral" />}</td>
                   <td>
-                    {isAdmin && (
+                    {isAdmin && p.ativo && (
                       <div className="td-actions">
                         <Button size="sm" variant="ghost" icon="edit" onClick={() => setProdModal({ open: true, prod: p })}>
                           {" "}{traduzir("Editar")}{" "}</Button>
@@ -183,12 +220,9 @@ export function Catalogo() {
                 </tr>
               ))}
             </DataTable>
-          )
         ) : (
-          (cats ?? []).length === 0 ? (
-            <EmptyState title={traduzir("Nenhuma categoria")} text={traduzir("Categorias organizam o catálogo.")} />
-          ) : (
-            <DataTable caption={traduzir("Categorias")} headers={[traduzir("Categoria"), traduzir("Descrição")]}>
+            <DataTable caption={traduzir("Categorias")} headers={[traduzir("Categoria"), traduzir("Descrição")]} opcoesColunas={opcoesCategorias}>
+              {!cats.length && <tr><td colSpan={2}>{loading ? <p className="muted">{traduzir("Carregando…")}</p> : <EmptyState title={traduzir("Nenhuma categoria")} text={traduzir("Categorias organizam o catálogo.")} />}</td></tr>}
               {(cats ?? []).map((c) => (
                 <tr key={c.id}>
                   <td>
@@ -204,7 +238,6 @@ export function Catalogo() {
                 </tr>
               ))}
             </DataTable>
-          )
         )}
         <Paginacao dados={tab === "produtos" ? prodsPage : catsPage} pagina={pagina} alterar={setPagina} />
       </Card>

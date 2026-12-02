@@ -1,6 +1,39 @@
 import { test, expect } from "@playwright/test";
 import { preparar } from "./fixtures";
 
+for (const largura of [390, 768, 1440]) {
+  test(`quantidade e unidade ficam alinhadas na entrada em ${largura}px`, async ({ page }, testInfo) => {
+    await page.setViewportSize({ width: largura, height: 1000 });
+    await preparar(page);
+    await page.route("**/api/produtos/1", route => route.fulfill({ json: { id: 1, nome: "Arroz", unidadeMedida: "KG" } }));
+    await page.goto("/movimentacoes?produto=1");
+    await page.getByRole("button", { name: "Registrar entrada", exact: true }).click();
+    const modal = page.getByRole("dialog", { name: "Registrar entrada", exact: true });
+    for (const fonte of [100, 125]) {
+      await page.evaluate(tamanho => { document.documentElement.style.fontSize = `${tamanho}%`; }, fonte);
+      for (const modo of ["direta", "embalagem"]) {
+        await modal.getByLabel("Como informar a compra").selectOption(modo);
+        await page.evaluate(() => document.fonts.ready);
+        const pares = [[modo === "direta" ? "Quantidade" : "Quantidade de embalagens", "Unidade da compra"]];
+        if (modo === "embalagem") pares.push(["Conteúdo de cada embalagem", "Unidade do conteúdo"]);
+        for (const [quantidade, unidade] of pares) {
+          const numero = await modal.getByRole("textbox", { name: quantidade, exact: true }).boundingBox();
+          const seletor = await modal.getByLabel(unidade, { exact: true }).boundingBox();
+          expect(Math.abs(numero!.height - seletor!.height)).toBeLessThanOrEqual(1);
+          if (largura > 720) expect(Math.abs(numero!.y - seletor!.y)).toBeLessThanOrEqual(1);
+          else {
+            expect(seletor!.y).toBeGreaterThan(numero!.y + numero!.height);
+            expect(Math.abs(numero!.x - seletor!.x)).toBeLessThanOrEqual(1);
+            expect(Math.abs(numero!.width - seletor!.width)).toBeLessThanOrEqual(1);
+          }
+        }
+        expect(await modal.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+        await modal.screenshot({ path: testInfo.outputPath(`entrada-${modo}-fonte-${fonte}.png`) });
+      }
+    }
+  });
+}
+
 test("entrada manual preserva o número opcional do fabricante", async ({ page }) => {
   await preparar(page);
   const envios: Record<string, unknown>[] = [];

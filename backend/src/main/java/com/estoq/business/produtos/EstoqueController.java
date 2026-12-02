@@ -21,8 +21,10 @@ public class EstoqueController {
     public EstoqueService.Pagina pagina(@RequestParam(defaultValue="") String q,
             @RequestParam(defaultValue="false") boolean somenteAbertos, @RequestParam(defaultValue="false") boolean somenteBaixo,
             @RequestParam(defaultValue="TODOS") String situacao, @RequestParam(defaultValue="0") int page,
-            @RequestParam(defaultValue="25") int size) {
-        return service.pagina(q,somenteAbertos,somenteBaixo,situacao,page,size);
+            @RequestParam(defaultValue="25") int size, @RequestParam(required=false) Long categoriaId,
+            @RequestParam(required=false) UnidadeMedida unidade, @RequestParam(defaultValue="TODOS") String saldo,
+            @RequestParam(defaultValue="produto") String ordenar, @RequestParam(defaultValue="asc") String direcao) {
+        return service.pagina(q,somenteAbertos,somenteBaixo,situacao,categoriaId,unidade,saldo,ordenar,direcao,page,size);
     }
 
     @GetMapping("/planilha")

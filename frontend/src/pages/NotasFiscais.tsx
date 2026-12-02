@@ -10,6 +10,7 @@ import { fmtDate, fmtMoney, fmtNum, parseDecimal } from "../lib/format";
 import type { CategoriaDTO, ItemNotaFiscalDTO, NotaFiscalDTO, ProdutoDTO, UnidadeMedida } from "../lib/types";
 import { PageHeader, Card, Button, LinkButton, Field, Input, Select, Checkbox, SearchSelect, AlertBanner } from "../components/UI";
 import { useToast } from "../store/toast";
+import { EtiquetasNota } from "../components/EtiquetasNota";
 
 function CampoDecimal({ id, label, value, onValue }: { id: string; label: string; value: number | null; onValue: (valor: number | null) => void }) {
   const [texto, setTexto] = useState(value === null ? "" : String(value).replace(".", ","));
@@ -68,6 +69,7 @@ export function NotasFiscais() {
   const [ocupado, setOcupado] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
   const [custosConferidos, setCustosConferidos] = useState(false);
+  const [imprimindoEtiquetas, setImprimindoEtiquetas] = useState(false);
   const { data: listaProdutos } = useTodasPaginas<ProdutoDTO>("/api/produtos");
   const produtos = listaProdutos ?? [];
   const { data: categorias } = useTodasPaginas<CategoriaDTO>("/api/categorias?sort=nome,asc");
@@ -90,6 +92,7 @@ export function NotasFiscais() {
   };
 
   const mostrar = (resultado: NotaFiscalDTO) => {
+    setImprimindoEtiquetas(false);
     setNota(resultado);
     setItens(resultado.confirmada ? resultado.itens : resultado.itens.map(i => ajustarUnidade(i, categorias)));
     setCustosConferidos(false);
@@ -144,6 +147,7 @@ export function NotasFiscais() {
           embalagemConfirmada: custosConferidos, leituraConferida: custosConferidos })),
       });
       mostrar(resultado);
+      setImprimindoEtiquetas(resultado.confirmada);
       toast.success(traduzir("Entrada confirmada"), traduzir("Produtos, lotes e estoque foram atualizados."));
     } catch (e) { setErro(mensagemErro(e)); }
     finally { setOcupado(false); }
@@ -210,6 +214,10 @@ export function NotasFiscais() {
             }}><option value="">{" "}{traduzir("Usar classificação automática")}{" "}</option>{(categorias ?? []).map(c => <option key={c.id} value={c.id}>{c.nome}</option>)}</Select>
           </Field></>}
       </Card>
+      {nota.confirmada && <Card title={traduzir("Etiquete os itens recebidos")}
+        actions={<Button icon="printer" onClick={() => setImprimindoEtiquetas(true)}>{traduzir("Imprimir etiquetas desta entrada")}</Button>}>
+        <p>{traduzir("A entrada está concluída. Prepare as etiquetas de todos os itens desta nota para colocar nos produtos recebidos.")}</p>
+      </Card>}
       <nav className="nota-navegacao" aria-label={traduzir("Navegação dos itens da nota fiscal")}>
         <Button variant="outline" onClick={() => navegarLista(inicioLista.current)}>{" "}{traduzir("↑ Voltar ao início")}{" "}</Button>
         <Button onClick={() => navegarLista(finalLista.current)}>{" "}{traduzir("↓ Ir ao final da lista")}{" "}</Button>
@@ -272,5 +280,6 @@ export function NotasFiscais() {
         <Button loading={ocupado} disabled={!custosConferidos} onClick={() => void confirmar()}>{" "}{traduzir("Confirmar entrada no estoque")}{" "}</Button>
       </Card>}
     </>}
+    {nota?.confirmada && imprimindoEtiquetas && <EtiquetasNota key={nota.id} notaId={nota.id} onClose={() => setImprimindoEtiquetas(false)} />}
   </>;
 }

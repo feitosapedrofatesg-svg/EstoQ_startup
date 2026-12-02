@@ -28,15 +28,17 @@ public class ProdutoService extends GenericService<ProdutoModel, ProdutoDTO> {
     private final EstoqueService estoque;
     private final ProdutoAdapter produtoAdapter;
     private final IProdutoRepository produtoRepository;
+    private final ConsultaTabelaProdutos consultaTabela;
 
     public ProdutoService(IProdutoRepository r, ProdutoAdapter a, IProdutoValidation v, ICategoriaRepository categorias,
-            IParametroEstoqueRepository parametros, ILoteRepository lotes, EstoqueService estoque) {
+            IParametroEstoqueRepository parametros, ILoteRepository lotes, EstoqueService estoque, ConsultaTabelaProdutos consultaTabela) {
         super(r, a, v);
         this.produtoAdapter = a;
         this.produtoRepository = r;
         this.categorias = categorias;
         this.parametros = parametros;
         this.lotes = lotes;
+        this.consultaTabela = consultaTabela;
         this.estoque = estoque;
     }
 
@@ -71,6 +73,15 @@ public class ProdutoService extends GenericService<ProdutoModel, ProdutoDTO> {
             throw new ConflictException("Não altere a unidade de um produto com histórico de lotes.");
         }
         return super.atualizar(id, dto);
+    }
+
+    public Page<ProdutoDTO> tabela(String q, Long categoriaId, UnidadeMedida unidade, String ativo, String saldo,
+            String ordenar, String direcao, int pagina, int tamanho) {
+        var filtro = new ConsultaTabelaProdutos.Filtro(q, categoriaId, unidade, ativo, "TODOS", saldo, false, false, true);
+        var resultado = consultaTabela.pagina(filtro, ordenar, direcao, pagina, tamanho);
+        var saldos = estoque.posicoes();
+        return resultado.map(p -> produtoAdapter.toDto(p,
+                saldos.containsKey(p.getId()) ? saldos.get(p.getId()).getSaldo() : BigDecimal.ZERO));
     }
 
     @Override

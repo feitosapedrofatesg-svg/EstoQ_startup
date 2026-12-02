@@ -85,3 +85,12 @@ como estabelecimento ou ambiente de trabalho permanecem como estavam.
 Validação local: build aprovado, 5 testes de configuração e **97 testes
 Playwright** aprovados. A cobertura inclui o rótulo em 320 e 1440 px, os acessos
 do perfil e a preservação de `COZINHA` ao criar e editar usuários existentes.
+
+
+## Títulos interativos das tabelas — 02/12/2026
+
+Em Estoque e Catálogo, clique no título da coluna para abrir ordenação crescente/decrescente e filtros disponíveis. Categoria lista todas as categorias cadastradas; Unidade lista as unidades; Saldo permite positivo, zero ou negativo. A situação no Estoque oferece OK, baixo, aberto, vencido e próximo do vencimento; no Catálogo oferece ativos/inativos. Os filtros podem ser combinados com a busca e zeram a página atual ao mudar.
+
+A ordenação vale para todo o resultado, inclusive entre páginas. O comando de limpar restaura filtros e ordenação padrão. O Estoque ganhou uma coluna própria de Unidade. Produtos inativos consultados no Catálogo são somente leitura na interface. A aba de categorias permite ordenar por nome e descrição.
+
+Os menus funcionam por teclado e toque, fecham com Escape ou clique fora e preservam o foco. Em telas com cartões, os controles das colunas ficam acima da lista. As permissões permanecem verificadas pelo servidor.

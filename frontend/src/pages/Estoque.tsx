@@ -4,7 +4,8 @@ import { fmtLote } from "../lib/format";
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../store/auth";
-import { useFetch } from "../lib/hooks";
+import { useFetch, useTodasPaginas } from "../lib/hooks";
+import type { DirecaoColuna, OpcoesColuna } from "../components/MenuColuna";
 import {
   PageHeader,
   Card,
@@ -19,7 +20,7 @@ import {
   LinkButton,
 } from "../components/UI";
 import { fmtMoney, fmtNum, fmtDate } from "../lib/format";
-import type { EstoqueDTO, LoteDTO } from "../lib/types";
+import type { CategoriaDTO, EstoqueDTO, LoteDTO } from "../lib/types";
 
 function saldo(v: number | null | undefined, unidade: string): string {
   if (v === null || v === undefined) return "—";
@@ -39,11 +40,42 @@ export function Estoque() {
   const [pagina,setPagina]=useState(0);
   const [tamanho,setTamanho]=useState(25);
   const [situacao,setSituacao]=useState("TODOS");
+  const [categoria, setCategoria] = useState("");
+  const [unidade, setUnidade] = useState("");
+  const [saldoFiltro, setSaldoFiltro] = useState("");
+  const [ordem, setOrdem] = useState({ coluna: "produto", direcao: "asc" as DirecaoColuna });
+  const { data: categorias, loading: carregandoCategorias, error: erroCategorias, refresh: recarregarCategorias } = useTodasPaginas<CategoriaDTO>("/api/categorias?sort=nome,asc");
   const qs=new URLSearchParams({q,somenteBaixo:String(soBaixo),somenteAbertos:String(soAbertos),situacao});
+  if (categoria) qs.set("categoriaId", categoria);
+  if (unidade) qs.set("unidade", unidade);
+  if (saldoFiltro) qs.set("saldo", saldoFiltro);
+  if (ordem.coluna !== "produto" || ordem.direcao !== "asc") { qs.set("ordenar", ordem.coluna); qs.set("direcao", ordem.direcao); }
   const {data,loading,error,refresh}=useFetch<import("../lib/types").Page<EstoqueDTO> & {valorTotal:number}>(`/api/estoque/pagina?${qs}&page=${pagina}&size=${tamanho}`);
   const rows=data?.content ?? [];
-  useEffect(()=>setPagina(0),[q,soBaixo,soAbertos,situacao,tamanho]);
+  useEffect(()=>setPagina(0),[q,soBaixo,soAbertos,situacao,tamanho,categoria,unidade,saldoFiltro,ordem]);
   useEffect(()=>{if(data && pagina>0 && pagina>=data.totalPages)setPagina(Math.max(0,data.totalPages-1));},[data,pagina]);
+
+  const ordenar = (coluna: string, numerico = false): OpcoesColuna => ({
+    direcao: ordem.coluna === coluna ? ordem.direcao : undefined,
+    ordenar: direcao => { setPagina(0); setOrdem({ coluna, direcao }); },
+    ...(numerico ? { crescente: "Do menor para o maior", decrescente: "Do maior para o menor" } : {}),
+  });
+  const opcoesColunas: Record<number, OpcoesColuna> = {
+    0: ordenar("produto"),
+    1: { ...ordenar("categoria"), filtro: { valor: categoria, alterar: valor => { setPagina(0); setCategoria(valor); },
+      opcoes: [{ valor: "", nome: traduzir("Todas as categorias") }, ...(categorias ?? []).map(c => ({ valor: String(c.id), nome: c.nome }))],
+      carregando: carregandoCategorias, erro: erroCategorias, tentarNovamente: () => void recarregarCategorias() } },
+    2: { ...ordenar("unidade"), filtro: { valor: unidade, alterar: valor => { setPagina(0); setUnidade(valor); },
+      opcoes: [{ valor: "", nome: traduzir("Todas as unidades") }, ...["KG", "G", "L", "ML", "UN"].map(u => ({ valor: u, nome: u }))] } },
+    3: { ...ordenar("saldo", true), filtro: { valor: saldoFiltro, alterar: valor => { setPagina(0); setSaldoFiltro(valor); },
+      opcoes: [["", "Todos os saldos"], ["POSITIVO", "Com saldo"], ["ZERO", "Saldo zerado"], ["NEGATIVO", "Saldo negativo"]].map(([valor, nome]) => ({ valor, nome: traduzir(nome) })) } },
+    4: ordenar("valor", true), 5: ordenar("minimo", true),
+    6: { ...ordenar("situacao"), crescente: "Mais críticos primeiro", decrescente: "Menos críticos primeiro",
+      filtro: { valor: situacao === "TODOS" ? "" : situacao, alterar: valor => { setPagina(0); setSituacao(valor || "TODOS"); },
+        opcoes: [["", "Todas as situações"], ["OK", "Ok"], ["BAIXO", "Abaixo do mínimo"], ["ABERTO", "Embalagem aberta"], ["VENCIDO", "Vencido"], ["PROXIMO", "Próximo do vencimento"]].map(([valor, nome]) => ({ valor, nome: traduzir(nome) })) } },
+  };
+  const personalizado = !!(q || categoria || unidade || saldoFiltro || soBaixo || soAbertos || situacao !== "TODOS" || ordem.coluna !== "produto" || ordem.direcao !== "asc");
+  const limpar = () => { setQ(""); setCategoria(""); setUnidade(""); setSaldoFiltro(""); setSoBaixo(false); setSoAbertos(false); setSituacao("TODOS"); setOrdem({ coluna: "produto", direcao: "asc" }); setPagina(0); };
 
   return (
     <>
@@ -79,7 +111,7 @@ export function Estoque() {
                 aria-label={traduzir("Buscar produto por nome ou categoria")}
               />
             </label>
-            <Select aria-label={traduzir("Situação do estoque")} value={situacao} onChange={e=>setSituacao(e.target.value)}><option value="TODOS">{" "}{traduzir("Todas as situações")}{" "}</option><option value="VENCIDO">{" "}{traduzir("Vencido")}{" "}</option><option value="PROXIMO">{" "}{traduzir("Próximo do vencimento")}{" "}</option></Select>
+            <Select aria-label={traduzir("Situação do estoque")} value={situacao} onChange={e=>setSituacao(e.target.value)}><option value="TODOS">{traduzir("Todas as situações")}</option>{[["OK", "Ok"], ["BAIXO", "Abaixo do mínimo"], ["ABERTO", "Embalagem aberta"], ["VENCIDO", "Vencido"], ["PROXIMO", "Próximo do vencimento"]].map(([valor, nome]) => <option key={valor} value={valor}>{traduzir(nome)}</option>)}</Select>
             <div className="filterbar__checks">
               <Checkbox checked={soBaixo} onChange={setSoBaixo} label={traduzir("Só abaixo do mínimo")} />
               <Checkbox checked={soAbertos} onChange={setSoAbertos} label={traduzir("Com embalagem aberta")} />
@@ -90,26 +122,21 @@ export function Estoque() {
         }
       >
         {data && <p className="muted">{data.totalElements}{" "}{traduzir("registros · Valor em estoque:")}{" "}{fmtMoney(data.valorTotal)}</p>}
+        {personalizado && <div className="table-filtros-ativos">
+          {categoria && <span>{traduzir("Categoria")}: {categorias?.find(c => String(c.id) === categoria)?.nome ?? categoria}</span>}
+          {unidade && <span>{traduzir("Unidade")}: {unidade}</span>}
+          <Button variant="ghost" size="sm" icon="x" onClick={limpar}>{traduzir("Limpar filtros e ordenação")}</Button>
+        </div>}
         {error && <div className="alertbanner alertbanner--bad">{traduzir(error)}</div>}
-        {loading && !data ? (
-          <p className="muted">{" "}{traduzir("Carregando estoque…")}{" "}</p>
-        ) : data && data.totalElements === 0 ? (
-          <EmptyState
-            title={traduzir("Nenhum produto no estoque ainda")}
-            text={traduzir("Cadastre produtos no Catálogo e registre a primeira entrada.")}
-            action={<LinkButton to="/catalogo" icon="plus">{" "}{traduzir("Ir para o Catálogo")}{" "}</LinkButton>}
-          />
-        ) : rows.length === 0 ? (
-          <EmptyState
-            title={traduzir("Nada com esses filtros")}
-            text={traduzir("Ajuste a busca ou desmarque os filtros para ver mais itens.")}
-            icon="search"
-          />
-        ) : (
           <DataTable
             caption={traduzir("Saldo do estoque por produto")}
-            headers={[traduzir("Produto"), traduzir("Categoria"), traduzir("Saldo"), traduzir("Valor em estoque"), traduzir("Mínimo"), traduzir("Situação")]}
+            headers={[traduzir("Produto"), traduzir("Categoria"), traduzir("Unidade"), traduzir("Saldo"), traduzir("Valor em estoque"), traduzir("Mínimo"), traduzir("Situação")]}
+            opcoesColunas={opcoesColunas}
           >
+            {!rows.length && <tr><td colSpan={7}>{loading ? <p className="muted">{traduzir("Carregando estoque…")}</p> : <EmptyState
+              title={traduzir(personalizado ? "Nada com esses filtros" : "Nenhum produto no estoque ainda")}
+              text={traduzir(personalizado ? "Ajuste a busca ou desmarque os filtros para ver mais itens." : "Cadastre produtos no Catálogo e registre a primeira entrada.")}
+              icon="search" />}</td></tr>}
             {rows.map((it) => (
               <tr key={it.produtoId} className="row-click" onClick={() => setSel(it)}>
                 <td>
@@ -118,6 +145,7 @@ export function Estoque() {
                   </button>
                 </td>
                 <td className="muted-cell">{it.categoriaNome}</td>
+                <td>{it.unidadeMedida}</td>
                 <td>
                   <strong>{saldo(it.saldoAtual, it.unidadeMedida)}</strong>
                 </td>
@@ -137,7 +165,6 @@ export function Estoque() {
               </tr>
             ))}
           </DataTable>
-        )}
         <Paginacao dados={data} pagina={pagina} alterar={setPagina} itensPorPagina={tamanho} alterarTamanho={setTamanho} />
       </Card>
 

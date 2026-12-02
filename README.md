@@ -37,6 +37,18 @@ Também permite importar notas fiscais em XML, PDF ou imagem, sugere categorias
 para conferência, acompanha reposição sugerida e exporta relatórios. A sugestão
 de categoria deve ser revisada antes de confirmar a entrada.
 
+Ao confirmar uma nota, a tela abre a lista de etiquetas dos itens recebidos,
+com produto, lote e validade salvos. A quantidade de cópias pode ser ajustada
+por item; zero exclui aquele item da impressão. É possível imprimir todos em
+folhas A4 ou em etiquetas individuais, em um único envio à impressora. Preparar
+ou repetir a impressão não cria entradas nem altera o estoque.
+
+Nas tabelas de Estoque e Catálogo, os títulos das colunas abrem menus para
+ordenar e filtrar por categoria, unidade, saldo e situação. A ordenação é
+aplicada no banco antes da paginação, e os filtros podem ser combinados. No
+celular, os mesmos controles aparecem acima da lista. A opção de limpar filtros
+restaura a consulta padrão; categorias carregam todas as páginas do cadastro.
+
 Cada restaurante tem os perfis ADMIN (gestão), OPERACIONAL (operações diárias;
 identificador interno `COZINHA`) e NUTRICIONISTA (CMV e relatórios). O perfil
 PLATAFORMA é separado: administra restaurantes, não pertence a uma loja e tem
@@ -105,13 +117,20 @@ mvn clean package -DskipTests
 java -jar target/estoq-startup.jar --spring.profiles.active=dev
 ```
 
+Se uma carga com IDs explícitos deixar sequências atrasadas, o responsável pelo
+banco pode usar `scripts/realinhar_sequencias.sql` após conferir o diagnóstico e
+o ambiente. O script avança somente contadores defasados, sem alterar registros;
+não é executado automaticamente. Consulte [a orientação operacional](documentacao/MELHORIAS_2026_12_02.md).
+
 **Swagger UI:** `http://localhost:8083/swagger-ui.html` (somente dev)
 
 ## Contas de desenvolvimento e conta PLATAFORMA
 
 O seed opcional do perfil local `dev` cria contas de demonstração para um
 restaurante local: ADMIN, OPERACIONAL (identificador interno `COZINHA`) e
-NUTRICIONISTA. Também cria `plataforma.dev@estoq.com`, uma conta PLATAFORMA sem
+NUTRICIONISTA. A conta `admin.dev@estoq.com` garante um ADMIN do restaurante
+mesmo em bancos locais antigos onde `admin@estoq.com` já é PLATAFORMA, sem
+alterar o perfil de contas existentes. Também cria `plataforma.dev@estoq.com`, uma conta PLATAFORMA sem
 restaurante, para testar o painel global localmente. As credenciais ficam em
 `backend/src/main/java/com/estoq/config/seed/SeedDataConfig.java`; são somente
 para desenvolvimento e não devem ser usadas em nenhum serviço publicado.

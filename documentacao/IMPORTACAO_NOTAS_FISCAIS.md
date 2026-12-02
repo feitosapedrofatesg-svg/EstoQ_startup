@@ -293,3 +293,14 @@ novos metadados de embalagem da V16. Quantidade inicial e atual, assim como pre�
 são tratados juntos. Requer bloqueio breve das tabelas; indisponibilidade do
 bloqueio encerra a migração sem alteração parcial. Não adivinha fatores ou
 arredonda quantidades/preços históricos incompatíveis; pendências aparecem no log.
+
+
+## Etiquetas dos itens recebidos — 02/12/2026
+
+Após confirmar a entrada, o sistema abre a preparação das etiquetas de todos os itens selecionados da nota. A nota confirmada mantém o botão **Imprimir etiquetas desta entrada** para retomar a impressão se a janela for fechada. Essa ação usa os lotes da própria confirmação e não registra uma nova entrada.
+
+A lista mostra produto, lote e quantidade de etiquetas por item. O usuário pode ajustar a quantidade ou informar zero para excluir um item. Quantidades inteiras recebidas entre 1 e 500 são sugeridas como número de etiquetas; para quantidades fracionárias ou fora desse intervalo, o padrão é uma etiqueta, sujeito à revisão. O limite é de 500 por item e 2.000 por impressão.
+
+Uma única impressão reúne a seleção inteira. É possível usar folhas A4 ou etiquetas individuais (padrão 60 × 40 mm), com ajuste de dimensões e margens. As etiquetas incluem produto, lote, fabricante e validade; validade ausente é sinalizada. O navegador oferece a prévia e a seleção da impressora. A impressão física depende do papel, das margens e da configuração da impressora e deve ser conferida no equipamento usado pelo restaurante.
+
+O backend disponibiliza `GET /api/notas-fiscais/{id}/etiquetas`, somente para ADMIN e notas confirmadas do próprio restaurante. A quantidade revisada da nota é persistida na confirmação e retornada para preparar a impressão. A prévia e a reimpressão são somente leitura.

@@ -191,6 +191,46 @@ function AlertBell() {
 export function Layout({ children }: { children: ReactNode }) {
   const { user, logout, isAdmin, isCozinha } = useAuth();
   const [navOpen, setNavOpen] = useState(false);
+  const [compacto, setCompacto] = useState(() => window.matchMedia("(max-width: 1280px)").matches);
+  const [menuRecolhido, setMenuRecolhido] = useState(() => {
+    try { return localStorage.getItem("estoq.menuRecolhido") === "true"; }
+    catch { return false; }
+  });
+  const menuRef = useRef<HTMLButtonElement>(null);
+  const menuExpandido = compacto ? navOpen : !menuRecolhido;
+  const rotuloMenu = compacto
+    ? (navOpen ? "Fechar menu" : "Abrir menu")
+    : (menuRecolhido ? "Expandir menu" : "Minimizar menu");
+
+  useEffect(() => {
+    const faixa = window.matchMedia("(max-width: 1280px)");
+    const atualizar = () => {
+      setCompacto(faixa.matches);
+      setNavOpen(false);
+    };
+    faixa.addEventListener("change", atualizar);
+    return () => faixa.removeEventListener("change", atualizar);
+  }, []);
+
+  useEffect(() => {
+    if (!compacto || !navOpen) return;
+    const fechar = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setNavOpen(false);
+        menuRef.current?.focus();
+      }
+    };
+    document.addEventListener("keydown", fechar);
+    return () => document.removeEventListener("keydown", fechar);
+  }, [compacto, navOpen]);
+
+  const alternarMenu = () => {
+    if (compacto) { setNavOpen(aberto => !aberto); return; }
+    const recolhido = !menuRecolhido;
+    setMenuRecolhido(recolhido);
+    try { localStorage.setItem("estoq.menuRecolhido", String(recolhido)); }
+    catch { /* O menu continua funcionando sem armazenamento disponível. */ }
+  };
   const [falhaCache, setFalhaCache] = useState(possuiFalhasCache);
   useEffect(() => assinarFalhasCache(() => setFalhaCache(possuiFalhasCache())), []);
   useEffect(() => {
@@ -214,16 +254,31 @@ export function Layout({ children }: { children: ReactNode }) {
   const perfil = user.perfil;
   const nav = buildNav(perfil);
   const showBell = isAdmin || isCozinha || user.perfil === "OPERACIONAL";
+  const botaoMenu = (
+    <button
+      ref={menuRef}
+      type="button"
+      className={`menu-toggle ${compacto ? "topbar__menu" : "shell__menu-toggle"}`}
+      onClick={alternarMenu}
+      aria-label={traduzir(rotuloMenu)}
+      title={traduzir(rotuloMenu)}
+      aria-controls="menu-principal"
+      aria-expanded={menuExpandido}
+    >
+      <Icon name={compacto ? "menu" : menuExpandido ? "chevron-left" : "chevron-right"} size={compacto ? 22 : 18} />
+    </button>
+  );
 
   return (
-    <div className="shell">
+    <div className={`shell ${menuRecolhido ? "shell--menu-recolhido" : ""}`}>
       <button
         className="shell__scrim"
         aria-label={traduzir("Fechar menu")}
-        onClick={() => setNavOpen(false)}
-        tabIndex={navOpen ? 0 : -1}
+        onClick={() => { setNavOpen(false); menuRef.current?.focus(); }}
+        tabIndex={compacto && navOpen ? 0 : -1}
+        aria-hidden={!compacto || !navOpen}
       />
-      <aside className={`sidebar ${navOpen ? "sidebar--open" : ""}`}>
+      <aside id="menu-principal" className={`sidebar ${navOpen ? "sidebar--open" : ""}`} aria-hidden={!menuExpandido}>
         <Brand />
         <nav className="sidebar__nav" aria-label={traduzir("Navegação principal")}>
           {nav.map((g) => (
@@ -269,17 +324,11 @@ export function Layout({ children }: { children: ReactNode }) {
           </button>
         </div>
       </aside>
+      {!compacto && botaoMenu}
 
       <div className="main">
         <header className="topbar">
-          <button
-            className="topbar__menu btn--raised"
-            onClick={() => setNavOpen((o) => !o)}
-            aria-label={navOpen ? traduzir("Fechar menu") : traduzir("Abrir menu")}
-            aria-expanded={navOpen}
-          >
-            <Icon name="menu" size={22} />
-          </button>
+          {compacto && botaoMenu}
           <div className="topbar__spacer" />
           {user.restauranteNome && (
             <p className="topbar__store" title={traduzir("Loja: {0}",{0:user.restauranteNome})}>

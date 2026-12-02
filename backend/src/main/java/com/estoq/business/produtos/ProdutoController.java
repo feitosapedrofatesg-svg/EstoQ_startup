@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.RequestParam;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -31,6 +32,16 @@ public class ProdutoController extends GenericController<ProdutoDTO> {
     public BigDecimal saldo(@PathVariable Long id) {
         produtos.buscar(id);
         return estoque.obterSaldo(id);
+    }
+
+    @GetMapping(params = "ordenar")
+    public org.springframework.http.ResponseEntity<org.springframework.data.domain.Page<ProdutoDTO>> tabela(
+            @RequestParam(defaultValue = "") String q, @RequestParam(required = false) Long categoriaId,
+            @RequestParam(required = false) UnidadeMedida unidade, @RequestParam(defaultValue = "ATIVOS") String ativo,
+            @RequestParam(defaultValue = "TODOS") String saldo, @RequestParam String ordenar,
+            @RequestParam(defaultValue = "asc") String direcao, @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "50") int size) {
+        return org.springframework.http.ResponseEntity.ok(produtos.tabela(q, categoriaId, unidade, ativo, saldo, ordenar, direcao, page, size));
     }
 
     @GetMapping("/{id}/lotes-disponiveis")

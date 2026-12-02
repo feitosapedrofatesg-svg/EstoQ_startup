@@ -50,6 +50,9 @@ public class SeedDataConfig {
             }
             Long tenant = restaurantePadrao().getId();
             criarUsuario(tenant, "admin@estoq.com", "Admin@12345", Perfil.ADMIN);
+            // Bases locais antigas podem ter admin@estoq.com como PLATAFORMA.
+            // Garanta um ADMIN próprio de desenvolvimento sem alterar essa conta.
+            criarUsuario(tenant, "admin.dev@estoq.com", "Admin@12345", Perfil.ADMIN);
             criarUsuario(tenant, "cozinha@estoq.com", "Cozinha@12345", Perfil.COZINHA);
             criarUsuario(tenant, "nutricionista@estoq.com", "Nutricao@12345", Perfil.NUTRICIONISTA);
             criarUsuarioPlataforma();

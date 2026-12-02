@@ -87,12 +87,16 @@ atual. Consulte [DEPLOY_HOMOLOGACAO.md](DEPLOY_HOMOLOGACAO.md) para a
 configuração dos recursos e [HOMOLOGACAO_DETALHADA_2026_10_21.md](HOMOLOGACAO_DETALHADA_2026_10_21.md)
 para a candidata, as validações, as limitações e o procedimento de promoção.
 
-A candidata atual é `414175d2557a9fbda1d6fb0cf43b1b7d2c65178f`; a produção
-permanece em `683375a1b3cf38cdb924dd033a29f3213863b3cb`. Atualizar a branch
-`homologacao` exige repetir os testes e a aprovação. A CI usa bancos
-descartáveis e APIs fictícias nos testes de interface; ela não altera o estoque
-da produção. CI verde valida os testes automatizados, mas a aprovação funcional
-da candidata é uma etapa manual.
+O conteúdo atual da candidata deve ser conferido na branch `homologacao` e no
+SHA retornado por `/api/saude/vivo` do backend de testes; os hashes dos documentos
+históricos identificam somente suas respectivas revisões. O escopo de 02/12 está
+em [MELHORIAS_2026_12_02.md](MELHORIAS_2026_12_02.md).
+
+Atualizar a branch `homologacao` exige repetir os testes e a aprovação. A CI usa
+bancos descartáveis e APIs fictícias nos testes de interface; ela não altera o
+estoque da produção. CI verde valida os testes automatizados, mas a aprovação
+funcional da candidata é uma etapa manual. Esta entrega destina-se à homologação;
+a promoção para `main` depende de aprovação posterior.
 
 ## Onde acompanhar
 

@@ -325,3 +325,20 @@ produto, administrados pela loja, e o dia operacional de America/Sao_Paulo.
 
 A impressão é gerada no navegador a partir de GET /api/lotes/{id}; não existe
 endpoint de criação de entrada para reimprimir uma etiqueta.
+
+
+## Complemento de 02/12/2026 — tabelas e etiquetas da entrada
+
+Os contratos abaixo complementam as rotas anteriores. O isolamento por restaurante e as permissões de cada módulo continuam aplicados no backend.
+
+| Rota | Consulta e resposta |
+| --- | --- |
+| `GET /api/estoque/pagina` | Acrescenta `categoriaId`, `unidade`, `saldo=TODOS/POSITIVO/ZERO/NEGATIVO`, `ordenar=produto/categoria/unidade/saldo/valor/minimo/situacao/id/codigo`, `direcao=asc/desc`. `situacao` aceita também `OK`, `BAIXO`, `ABERTO`, além de `TODOS/VENCIDO/PROXIMO`. Padrão: produto crescente. Mantém busca, filtros anteriores, página e valor total de todos os resultados filtrados. |
+| `GET /api/produtos?ordenar=...` | Consulta paginada do Catálogo: `q`, `categoriaId`, `unidade`, `ativo=ATIVOS/INATIVOS/TODOS` (padrão ATIVOS), `saldo=TODOS/POSITIVO/ZERO/NEGATIVO`, `direcao=asc/desc`, `page`, `size`. A interface usa `id`, `produto`, `categoria`, `unidade`, `codigo`, `saldo` e `situacao` para ordenar. Retorna `Page<ProdutoDTO>`. Requisições sem `ordenar` conservam o CRUD paginado anterior. |
+| `GET /api/notas-fiscais/{id}/etiquetas` | Somente ADMIN. Retorna uma lista de `{itemId, quantidadeRecebida, unidadeRecebida, lote: LoteDTO}` para os itens selecionados de uma nota confirmada. Rascunho: 409; nota de outro restaurante: 404. |
+
+A ordenação e os filtros das tabelas são executados no banco antes da paginação, com desempate por ID. Colunas, direções e valores de filtro inválidos são rejeitados com 400. `unidade` usa o enum `UnidadeMedida`. Categorias do menu são carregadas de todas as páginas do cadastro.
+
+A consulta de etiquetas usa o vínculo da movimentação com o lote da confirmação. Não procura apenas o lote mais recente do produto e não altera estoque. A confirmação também persiste a quantidade da nota revisada pelo usuário. A montagem e impressão dos documentos ocorre no navegador.
+
+O endpoint de planilha mantém o contrato documentado em 27/11; os novos filtros de coluna pertencem às consultas paginadas.

@@ -17,8 +17,10 @@ for (const largura of [390, 768, 1440]) {
         const pares = [[modo === "direta" ? "Quantidade" : "Quantidade de embalagens", "Unidade da compra"]];
         if (modo === "embalagem") pares.push(["Conteúdo de cada embalagem", "Unidade do conteúdo"]);
         for (const [quantidade, unidade] of pares) {
-          const numero = await modal.getByRole("textbox", { name: quantidade, exact: true }).boundingBox();
-          const seletor = await modal.getByLabel(unidade, { exact: true }).boundingBox();
+          // Leia os dois campos no mesmo quadro: o diálogo pode estar animando.
+          const campoUnidade = await modal.getByLabel(unidade, { exact: true }).elementHandle();
+          const [numero, seletor] = await modal.getByRole("textbox", { name: quantidade, exact: true }).evaluate(
+            (campo, outro) => [campo.getBoundingClientRect().toJSON(), outro!.getBoundingClientRect().toJSON()], campoUnidade);
           expect(Math.abs(numero!.height - seletor!.height)).toBeLessThanOrEqual(1);
           if (largura > 720) expect(Math.abs(numero!.y - seletor!.y)).toBeLessThanOrEqual(1);
           else {

@@ -26,6 +26,10 @@ Também foram feitas verificações locais com PostgreSQL: ordenação global de
 
 Não houve teste em impressora física. Antes do uso operacional, conferir papel, margens, escala e legibilidade no equipamento escolhido. Limites da impressão: 500 etiquetas por item e 2.000 por trabalho.
 
+## Dependências verificadas na publicação
+
+A primeira CI de `dev` bloqueou a versão por avisos de segurança recém-publicados do React Router 7.18.4. O roteador e o lockfile foram atualizados para 7.18.7 (mesma série principal), com auditoria npm sem vulnerabilidades após a atualização. Referências: [GHSA-2rq8-3rm6-2w8f](https://github.com/advisories/GHSA-2rq8-3rm6-2w8f) e [GHSA-qhgm-jj2j-75wj](https://github.com/advisories/GHSA-qhgm-jj2j-75wj).
+
 ## Conferência da publicação
 
 1. Executar build, testes de infraestrutura e interface, testes de backend e proteções dos scripts.

@@ -8,6 +8,7 @@
 - Confirmação da nota oferece uma lista de etiquetas dos itens recebidos, com quantidades ajustáveis e impressão conjunta em A4 ou formato individual.
 - Consulta de etiquetas respeita o restaurante e o lote exato da entrada; imprimir novamente não movimenta estoque.
 - Conta ADMIN adicional exclusiva do desenvolvimento e script manual para realinhar sequências após cargas locais.
+- React Router atualizado para 7.18.7 para atender à auditoria de segurança da publicação.
 - Contratos, limites, validação e publicação descritos em [Melhorias de 02/12/2026](MELHORIAS_2026_12_02.md).
 
 ## 27/11/2026 — exportação centralizada em Relatórios

@@ -37,6 +37,7 @@ import type {
 } from "../lib/types";
 import { useToast } from "../store/toast";
 import { ITENS_POR_PAGINA, Paginacao } from "../components/Paginacao";
+import type { DirecaoColuna, OpcoesColuna } from "../components/MenuColuna";
 
 
 const TIPO_LABEL: Record<TipoMovimentacao, string> = {
@@ -66,6 +67,8 @@ export function Movimentacoes() {
   const [etiqueta,setEtiqueta]=useState<number|null>(null);
   const [showRegister, setShowRegister] = useState(false);
   const [pagina, setPagina] = useState(0);
+  const [filtrosColuna, setFiltrosColuna] = useState({ produto: "", lote: "", motivo: "" });
+  const [ordem, setOrdem] = useState({ coluna: "data", direcao: "desc" as DirecaoColuna });
 
   useEffect(() => { setPagina(0); }, [tipo, produtoId, usuarioId, inicio, fim]);
 
@@ -93,16 +96,6 @@ export function Movimentacoes() {
   const { data, loading, error, refresh } = useFetch<MovimentacaoDTO[]>(
     `/api/movimentacoes?${qs.toString()}`
   );
-  const movimentacoesVisiveis = useMemo(
-    () => (data ?? []).slice(pagina * ITENS_POR_PAGINA, (pagina + 1) * ITENS_POR_PAGINA),
-    [data, pagina]
-  );
-
-  useEffect(() => {
-    const totalPaginas = Math.ceil((data?.length ?? 0) / ITENS_POR_PAGINA);
-    if (pagina >= totalPaginas && pagina > 0) setPagina(Math.max(0, totalPaginas - 1));
-  }, [data, pagina]);
-
   const { data: produtos } = useFetch<EstoqueDTO[]>("/api/estoque");
   const { data: usuarios, loading: loadingUsuarios, error: erroUsuarios, refresh: refreshUsuarios } =
     useTodasPaginas<UsuarioResponseDTO>("/api/usuarios?sort=nome,asc");
@@ -117,6 +110,82 @@ export function Movimentacoes() {
     }
     return options;
   }, [usuarios, usuarioId]);
+  const nomeUsuario = (m: MovimentacaoDTO) => m.tipo === "AJUSTE"
+    ? m.usuarioContagemNome || traduzir("Não identificado")
+    : m.usuarioNome || usuarios?.find(u => u.id === m.usuarioId)?.nome || traduzir("Não identificado");
+  const nomeMotivo = (m: MovimentacaoDTO) => m.motivo ? traduzir(m.motivo.replaceAll("_", " ")) : "—";
+  const valorMovimento = (m: MovimentacaoDTO) => m.tipo === "ENTRADA" ? m.valorTotalPago ?? 0
+    : m.tipo === "CONSUMO" ? m.custoConsumo ?? 0
+      : m.tipo === "DESPERDICIO" ? m.valorPrejuizo ?? 0 : m.valorAjuste ?? m.valorPrejuizo ?? 0;
+  const opcoesUnicas = (valores: { valor: string; nome: string }[]) => [
+    { valor: "", nome: traduzir("Todos") },
+    ...Array.from(new Map(valores.filter(v => v.valor).map(v => [v.valor, v])).values())
+      .sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR", { sensitivity: "base" })),
+  ];
+  const linhasFiltradas = useMemo(() => {
+    const linhas = (data ?? []).filter(m =>
+      (!filtrosColuna.produto || String(m.produtoId) === filtrosColuna.produto) &&
+      (!filtrosColuna.lote || String(m.loteId ?? "") === filtrosColuna.lote) &&
+      (!filtrosColuna.motivo || (m.motivo ?? "") === filtrosColuna.motivo));
+    const chave = (m: MovimentacaoDTO): string | number => {
+      switch (ordem.coluna) {
+        case "data": return new Date(m.dataHora).getTime();
+        case "tipo": return traduzir(TIPO_LABEL[m.tipo]);
+        case "produto": return m.produtoNome;
+        case "lote": return fmtLote(m.loteCodigo, m.loteFabricante);
+        case "quantidade": return Math.abs(m.quantidade);
+        case "valor": return valorMovimento(m);
+        case "motivo": return nomeMotivo(m);
+        case "usuario": return nomeUsuario(m);
+        default: return new Date(m.dataHora).getTime();
+      }
+    };
+    return linhas.sort((a, b) => {
+      const x = chave(a), y = chave(b);
+      const comparacao = typeof x === "number" && typeof y === "number" ? x - y
+        : String(x).localeCompare(String(y), "pt-BR", { sensitivity: "base", numeric: true });
+      return (ordem.direcao === "asc" ? comparacao : -comparacao) || b.id - a.id;
+    });
+  }, [data, filtrosColuna, ordem, usuarios]);
+  const movimentacoesVisiveis = useMemo(
+    () => linhasFiltradas.slice(pagina * ITENS_POR_PAGINA, (pagina + 1) * ITENS_POR_PAGINA),
+    [linhasFiltradas, pagina]
+  );
+  useEffect(() => {
+    const totalPaginas = Math.ceil(linhasFiltradas.length / ITENS_POR_PAGINA);
+    if (pagina >= totalPaginas && pagina > 0) setPagina(Math.max(0, totalPaginas - 1));
+  }, [linhasFiltradas, pagina]);
+  const ordenar = (coluna: string, numerico = false): OpcoesColuna => ({
+    direcao: ordem.coluna === coluna ? ordem.direcao : undefined,
+    ordenar: direcao => { setPagina(0); setOrdem({ coluna, direcao }); },
+    ...(numerico ? { crescente: "Do menor para o maior", decrescente: "Do maior para o menor" } : {}),
+  });
+  const opcoesColunas: Record<number, OpcoesColuna> = {
+    0: ordenar("data"),
+    1: { ...ordenar("tipo"), filtro: { valor: tipo === "TODOS" ? "" : tipo,
+      alterar: valor => { setPagina(0); setTipo(valor || "TODOS"); },
+      opcoes: [{ valor: "", nome: traduzir("Todos os tipos") }, ...(["ENTRADA", "CONSUMO", "DESPERDICIO", "AJUSTE"] as TipoMovimentacao[]).map(valor => ({ valor, nome: traduzir(TIPO_LABEL[valor]) }))] } },
+    2: { ...ordenar("produto"), filtro: { valor: filtrosColuna.produto,
+      alterar: valor => { setPagina(0); setFiltrosColuna(anterior => ({ ...anterior, produto: valor })); },
+      opcoes: opcoesUnicas((data ?? []).map(m => ({ valor: String(m.produtoId), nome: m.produtoNome }))) } },
+    3: { ...ordenar("lote"), filtro: { valor: filtrosColuna.lote,
+      alterar: valor => { setPagina(0); setFiltrosColuna(anterior => ({ ...anterior, lote: valor })); },
+      opcoes: opcoesUnicas((data ?? []).filter(m => m.loteId != null).map(m => ({ valor: String(m.loteId), nome: fmtLote(m.loteCodigo, m.loteFabricante) }))) } },
+    4: ordenar("quantidade", true),
+    5: ordenar("valor", true),
+    6: { ...ordenar("motivo"), filtro: { valor: filtrosColuna.motivo,
+      alterar: valor => { setPagina(0); setFiltrosColuna(anterior => ({ ...anterior, motivo: valor })); },
+      opcoes: opcoesUnicas((data ?? []).filter(m => m.motivo).map(m => ({ valor: m.motivo!, nome: nomeMotivo(m) }))) } },
+    7: { ...ordenar("usuario"), filtro: { valor: usuarioId,
+      alterar: valor => { setPagina(0); setUsuario(valor); },
+      opcoes: [{ valor: "", nome: traduzir("Todos os usuários") }, ...(usuarios ?? []).map(u => ({ valor: String(u.id), nome: u.nome }))],
+      carregando: loadingUsuarios, erro: erroUsuarios, tentarNovamente: () => void refreshUsuarios() } },
+  };
+  const filtrosAtivos = tipo !== "TODOS" || !!usuarioId || Object.values(filtrosColuna).some(Boolean) || ordem.coluna !== "data" || ordem.direcao !== "desc";
+  const limparFiltrosColunas = () => {
+    setTipo("TODOS"); setUsuario(""); setFiltrosColuna({ produto: "", lote: "", motivo: "" });
+    setOrdem({ coluna: "data", direcao: "desc" }); setPagina(0);
+  };
   const produtoOpts = useMemo(
     () =>
       (produtos ?? []).map((p) => ({
@@ -214,22 +283,20 @@ export function Movimentacoes() {
         </div>}
         {loading && !data ? (
           <p className="muted">{" "}{traduzir("Carregando…")}{" "}</p>
-        ) : data && data.length === 0 ? (
-          <EmptyState
-            title={usuarioId ? traduzir("Nenhuma movimentação para este usuário no período") : traduzir("Nenhuma movimentação no período")}
-            text={
-              usuarioId ? traduzir("Altere o usuário, o tipo ou as datas para consultar outros registros.") : isAdmin
-                ? traduzir("Use o botão Registrar entrada para lançar compras e produtos que entraram no estoque.")
-                : traduzir("Consulte as telas de Consumo e Desperdício para registrar as saídas do estoque.")
-            }
-            icon="clipboard-list"
-          />
         ) : (
           <>
+            {filtrosAtivos && <div className="table-toolbar"><Button variant="ghost" size="sm" icon="x" onClick={limparFiltrosColunas}>{traduzir("Limpar filtros e ordenação")}</Button></div>}
             <DataTable
               caption={traduzir("Movimentações do estoque")}
               headers={[traduzir("Quando"), traduzir("Tipo"), traduzir("Produto"), traduzir("Lote"), traduzir("Quantidade"), traduzir("Valor"), traduzir("Motivo"), traduzir("Usuário"), ""]}
+              opcoesColunas={opcoesColunas}
             >
+              {!movimentacoesVisiveis.length && <tr><td colSpan={9}><EmptyState
+                title={traduzir(data?.length ? "Nada com esses filtros" : usuarioId ? "Nenhuma movimentação para este usuário no período" : "Nenhuma movimentação no período")}
+                text={traduzir(data?.length ? "Ajuste ou limpe os filtros para ver mais itens." : isAdmin
+                  ? "Use o botão Registrar entrada para lançar compras e produtos que entraram no estoque."
+                  : "Consulte as telas de Consumo e Desperdício para registrar as saídas do estoque.")}
+                icon="clipboard-list" /></td></tr>}
               {movimentacoesVisiveis.map((m) => (
                 <tr key={m.id}>
                   <td className="muted-cell">{fmtDateTime(m.dataHora)}</td>
@@ -256,19 +323,13 @@ export function Movimentacoes() {
                           ? fmtMoney(m.valorPrejuizo ?? 0)
                           : fmtMoney(m.valorAjuste ?? m.valorPrejuizo)}
                   </td>
-                  <td className="muted-cell">
-                    {m.motivo ? m.motivo.replaceAll("_", " ") : "—"}
-                  </td>
-                  <td className="muted-cell">
-                    {m.tipo === "AJUSTE"
-                      ? m.usuarioContagemNome || traduzir("Não identificado")
-                      : m.usuarioNome || usuarios?.find(u => u.id === m.usuarioId)?.nome || traduzir("Não identificado")}
-                  </td>
+                  <td className="muted-cell">{nomeMotivo(m)}</td>
+                  <td className="muted-cell">{nomeUsuario(m)}</td>
                   <td>{m.tipo==="ENTRADA" && m.loteId && <Button size="sm" variant="outline" icon="printer" onClick={()=>setEtiqueta(m.loteId)}>{" "}{traduzir("Imprimir etiqueta")}{" "}</Button>}</td>
                 </tr>
               ))}
             </DataTable>
-            <Paginacao dados={null} totalItens={data?.length ?? 0} itensPorPagina={ITENS_POR_PAGINA} pagina={pagina} alterar={setPagina} />
+            <Paginacao dados={null} totalItens={linhasFiltradas.length} itensPorPagina={ITENS_POR_PAGINA} pagina={pagina} alterar={setPagina} />
           </>
         )}
       </Card>

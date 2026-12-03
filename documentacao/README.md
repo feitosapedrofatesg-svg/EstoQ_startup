@@ -1,6 +1,6 @@
 # Documentação do EstoQ
 
-Revisão do índice: **02/12/2026**. Inclui os ajustes de desktop, filtros por
+Revisão do índice: **03/12/2026**. Inclui os ajustes de desktop, filtros por
 coluna, etiquetas da entrada por nota fiscal e orientações operacionais.
 
 O EstoQ é uma aplicação web multitenant para estoque, consumo, desperdício,

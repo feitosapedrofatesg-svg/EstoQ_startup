@@ -8,6 +8,7 @@ export const extras:Record<string,[string,string]>={
  "Todos os saldos":["All balances","Todos los saldos"],"Com saldo":["With stock","Con saldo"],"Saldo zerado":["Zero stock","Saldo cero"],"Saldo negativo":["Negative stock","Saldo negativo"],
  "Mais críticos primeiro":["Most critical first","Más críticos primero"],"Menos críticos primeiro":["Least critical first","Menos críticos primero"],
  "Limpar filtros e ordenação":["Clear filters and sorting","Limpiar filtros y ordenación"],
+ "Todos os tipos":["All types","Todos los tipos"],
  "Inativos primeiro":["Inactive first","Inactivos primero"],"Ativos primeiro":["Active first","Activos primero"],"Ativos":["Active","Activos"],"Inativos":["Inactive","Inactivos"],
  "Etiquetas desta entrada":["Labels for this receipt","Etiquetas de esta entrada"],
  "Etiquete os itens recebidos":["Label the received items","Etiquete los artículos recibidos"],

@@ -45,9 +45,11 @@ ou repetir a impressão não cria entradas nem altera o estoque.
 
 Nas tabelas de Estoque e Catálogo, os títulos das colunas abrem menus para
 ordenar e filtrar por categoria, unidade, saldo e situação. A ordenação é
-aplicada no banco antes da paginação, e os filtros podem ser combinados. No
-celular, os mesmos controles aparecem acima da lista. A opção de limpar filtros
-restaura a consulta padrão; categorias carregam todas as páginas do cadastro.
+aplicada no banco antes da paginação. Movimentações também tem menus nos títulos
+para tipo, produto, lote, motivo e usuário, além de ordenação por data, quantidade
+e valor. No celular, os mesmos controles aparecem acima da lista. A opção de
+limpar filtros restaura a consulta padrão; categorias carregam todas as páginas
+do cadastro.
 
 Cada restaurante tem os perfis ADMIN (gestão), OPERACIONAL (operações diárias;
 identificador interno `COZINHA`) e NUTRICIONISTA (CMV e relatórios). O perfil

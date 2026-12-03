@@ -1,5 +1,7 @@
 # Melhorias de 02/12/2026
 
+Atualização de 03/12/2026: Movimentações recebeu menus de coluna; ver o registro no histórico e no documento de Catálogo e perfis.
+
 Esta candidata reúne os ajustes solicitados para uso do espaço no desktop, menu lateral, entrada de estoque, movimentações, etiquetas da nota fiscal e tabelas de Estoque/Catálogo. O destino solicitado é a homologação, pelo fluxo `dev → homologacao`; a publicação em `main` não faz parte desta entrega.
 
 ## Comportamentos entregues

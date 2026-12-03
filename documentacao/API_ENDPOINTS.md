@@ -108,6 +108,12 @@ paginação e mantém a seleção na URL como `?usuario=ID`. Usuário sem regist
 ou de outro restaurante não retorna movimentos. Datas locais podem ser enviadas
 como `dataInicio`/`dataFim`, sem misturar com `inicio`/`fim` em UTC.
 
+Na tabela da tela, os menus de coluna filtram Produto, Lote e Motivo no resultado
+do período já retornado e permitem ordenar por data, tipo, produto, lote,
+quantidade, valor, motivo e usuário. Tipo e usuário usam os mesmos parâmetros
+`tipo` e `usuarioId` desta rota. A consulta da API continua mais recente primeiro;
+filtros e ordenação da tabela não alteram o contrato nem os dados armazenados.
+
 Tipos de movimento: ENTRADA, CONSUMO, DESPERDICIO e AJUSTE. A abertura sem uso
 não cria um tipo ABERTURA no histórico. Motivos: VENCIMENTO, DETERIORACAO,
 PREPARO_INCORRETO, SOBRA_NAO_APROVEITADA e OUTRO.

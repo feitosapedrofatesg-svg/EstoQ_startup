@@ -94,3 +94,9 @@ Em Estoque e Catálogo, clique no título da coluna para abrir ordenação cresc
 A ordenação vale para todo o resultado, inclusive entre páginas. O comando de limpar restaura filtros e ordenação padrão. O Estoque ganhou uma coluna própria de Unidade. Produtos inativos consultados no Catálogo são somente leitura na interface. A aba de categorias permite ordenar por nome e descrição.
 
 Os menus funcionam por teclado e toque, fecham com Escape ou clique fora e preservam o foco. Em telas com cartões, os controles das colunas ficam acima da lista. As permissões permanecem verificadas pelo servidor.
+
+## Títulos interativos em Movimentações — 03/12/2026
+
+Os títulos das colunas do histórico também abrem menus para ordenar. Tipo e Usuário permitem escolher opções cadastradas; Produto, Lote e Motivo listam os valores do período carregado. Data, Quantidade e Valor podem ser ordenados, com opções numéricas para quantidade e valor. As escolhas combinam com as datas e os filtros superiores existentes e a paginação é recalculada.
+
+Como o endpoint atual retorna o histórico inteiro do período consultado, esses filtros e a ordenação da tabela são aplicados no navegador ao resultado carregado. As datas e os filtros de usuário/tipo existentes continuam sendo enviados ao servidor. O comando **Limpar filtros e ordenação** restaura as escolhas da tabela e os filtros de usuário/tipo, mantendo o intervalo de datas.

@@ -719,6 +719,10 @@ export const traducoes: Record<string, [string,string]> = {
     "Count for {0}",
     "Conteo de {0}"
   ],
+  "Confirmar item {0}": [
+    "Confirm item {0}",
+    "Confirmar ítem {0}"
+  ],
   "Contagem do balanço {0}": [
     "Items for inventory count {0}",
     "Conteo del inventario {0}"

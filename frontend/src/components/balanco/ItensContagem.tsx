@@ -120,6 +120,7 @@ export function ItensContagem({ balanco, onItem, onDirty, busy }: {
                     variant={isConfirmed(i) ? "good" : "outline"}
                     disabled={isConfirmed(i) || !valid || busy || conflito}
                     icon={isConfirmed(i) ? "check-circle" : undefined}
+                    aria-label={traduzir("Confirmar item {0}",{0:i.produtoNome})}
                     onClick={() => { if (valid && !conflito) void confirmItem(i, n); }}
                   >
                     {" "}{traduzir("OK")}{" "}</Button>

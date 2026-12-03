@@ -104,6 +104,11 @@ public class SecurityConfig {
                                                 .requestMatchers("/api/plataforma/**").hasRole("PLATAFORMA")
                                                 .requestMatchers(HttpMethod.GET, "/api/balancos/proximo")
                                                 .hasAnyRole("ADMIN", "COZINHA", "OPERACIONAL", "NUTRICIONISTA")
+                                                .requestMatchers(HttpMethod.GET, "/api/notas-fiscais/**")
+                                                .hasAnyRole("ADMIN", "OPERACIONAL")
+                                                .requestMatchers(HttpMethod.POST, "/api/notas-fiscais/analisar",
+                                                                "/api/notas-fiscais/*/confirmar")
+                                                .hasAnyRole("ADMIN", "OPERACIONAL")
                                                 .requestMatchers(HttpMethod.POST, "/api/entradas").hasAnyRole("ADMIN", "OPERACIONAL")
                                                 .requestMatchers(HttpMethod.GET, "/api/estoque/planilha").hasAnyRole("ADMIN", "NUTRICIONISTA")
                                                 .requestMatchers(HttpMethod.GET, "/api/estoque/**").hasAnyRole("ADMIN", "COZINHA", "OPERACIONAL")

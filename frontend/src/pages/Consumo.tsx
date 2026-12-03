@@ -36,6 +36,7 @@ export function Consumo() {
   const [showOpen, setShowOpen] = useState(false);
   const [alvo, setAlvo] = useState<ProdutoAbertoDTO | null>(null);
   const [pagina, setPagina] = useState(0);
+  const [tamanhoRegistros, setTamanhoRegistros] = useState(ITENS_POR_PAGINA);
 
   const {
     data: abertos,
@@ -56,14 +57,14 @@ export function Consumo() {
     [registros]
   );
   const registrosVisiveis = useMemo(
-    () => (registros ?? []).slice(pagina * ITENS_POR_PAGINA, (pagina + 1) * ITENS_POR_PAGINA),
-    [registros, pagina]
+    () => (registros ?? []).slice(pagina * tamanhoRegistros, (pagina + 1) * tamanhoRegistros),
+    [registros, pagina, tamanhoRegistros]
   );
 
   useEffect(() => {
-    const totalPaginas = Math.ceil((registros?.length ?? 0) / ITENS_POR_PAGINA);
+    const totalPaginas = Math.ceil((registros?.length ?? 0) / tamanhoRegistros);
     if (pagina >= totalPaginas && pagina > 0) setPagina(Math.max(0, totalPaginas - 1));
-  }, [registros, pagina]);
+  }, [registros, pagina, tamanhoRegistros]);
 
   const recarregar = () => {
     void refreshAbertos();
@@ -195,7 +196,8 @@ export function Consumo() {
                 </tr>
               ))}
             </DataTable>
-            <Paginacao dados={null} totalItens={registros?.length ?? 0} itensPorPagina={ITENS_POR_PAGINA} pagina={pagina} alterar={setPagina} />
+            <Paginacao dados={null} totalItens={registros?.length ?? 0} itensPorPagina={tamanhoRegistros}
+              alterarTamanho={setTamanhoRegistros} opcoesTamanho={[30, 50]} pagina={pagina} alterar={setPagina} />
           </>
         )}
       </Card>

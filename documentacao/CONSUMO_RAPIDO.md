@@ -2,6 +2,10 @@
 
 Revisão: **12/10/2026**.
 
+As listas de produtos e do histórico do dia mostram 30 itens por página e
+permitem selecionar 30 ou 50. Busca, categoria e seleção recalculam as páginas
+dos produtos; registrar um consumo volta o histórico para a primeira página.
+
 ## Uso da tela
 
 Em **Novo consumo**, escolha uma categoria ou percorra os produtos. Cada cartão
@@ -70,7 +74,8 @@ otimistas de lotes e embalagens. A migração V7 acrescenta `operacoes_consumo`.
 
 ## Validação
 
-Playwright cobre seleção por toque, categorias, números fracionados, busca por
+Playwright cobre seleção por toque, categorias, paginação de 30/50 nos produtos
+e no histórico, números fracionados, busca por
 dois toques, impressão sem gravação, consolidação diária, reenvio idempotente,
 recarga lenta, lista longa e impressão de várias páginas com nomes seguros.
 Há verificações de largura em celular, tablet e desktop.

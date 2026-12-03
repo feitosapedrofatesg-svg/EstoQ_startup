@@ -1,12 +1,13 @@
 import { traduzir } from "../../lib/i18n";
 import { mensagemErro } from "../../lib/api";
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useFetch } from "../../lib/hooks";
 import { api, ApiError } from "../../lib/api";
 import { fmtNum, hojeISO } from "../../lib/format";
 import type { ConsumoLoteResultadoDTO, EstoqueDTO, LoteDTO } from "../../lib/types";
 import { useAuth } from "../../store/auth";
 import { Badge, Button, Checkbox, DataTable, EmptyState, Field, Modal, Select } from "../UI";
+import { ITENS_POR_PAGINA, Paginacao } from "../Paginacao";
 import { PainelQuantidade } from "./PainelQuantidade";
 import { imprimirConsumo } from "./ImprimirConsumo";
 import { TextoPorToque } from "./TextoPorToque";
@@ -23,6 +24,8 @@ export function ConsumoRapido({ produtoInicial, onDone }: { produtoInicial: stri
   const [busca, setBusca] = useState("");
   const [categoria, setCategoria] = useState("");
   const [somenteSelecionados, setSomenteSelecionados] = useState(false);
+  const [paginaProdutos, setPaginaProdutos] = useState(0);
+  const [tamanhoProdutos, setTamanhoProdutos] = useState(ITENS_POR_PAGINA);
   const [painel, setPainel] = useState<EstoqueDTO | null>(null);
   const [detalhe, setDetalhe] = useState<EstoqueDTO | null>(null);
   const [conferindo, setConferindo] = useState(false);
@@ -39,6 +42,13 @@ export function ConsumoRapido({ produtoInicial, onDone }: { produtoInicial: stri
     (!categoria || p.categoriaNome === categoria) && (!somenteSelecionados || (escolhas[p.produtoId]?.quantidade ?? 0) > 0)
     && p.produtoNome.toLocaleLowerCase("pt-BR").includes(busca.toLocaleLowerCase("pt-BR")))
     .sort((a, b) => Number(String(b.produtoId) === produtoInicial) - Number(String(a.produtoId) === produtoInicial)), [estoque, categoria, somenteSelecionados, escolhas, busca, produtoInicial]);
+  const produtosDaPagina = useMemo(() => visiveis.slice(paginaProdutos * tamanhoProdutos, (paginaProdutos + 1) * tamanhoProdutos),
+    [visiveis, paginaProdutos, tamanhoProdutos]);
+
+  useEffect(() => {
+    const totalPaginas = Math.ceil(visiveis.length / tamanhoProdutos);
+    if (paginaProdutos >= totalPaginas && paginaProdutos > 0) setPaginaProdutos(Math.max(0, totalPaginas - 1));
+  }, [visiveis.length, paginaProdutos, tamanhoProdutos]);
 
   const mudar = (id: number, alteracao: Partial<Escolha>) => {
     if (bloqueio.current || incerto) return;
@@ -93,16 +103,16 @@ export function ConsumoRapido({ produtoInicial, onDone }: { produtoInicial: stri
 
   return <div className="consumo-rapido">
     {(erro || error) && <p className="alertbanner alertbanner--bad" role="alert">{erro || error}</p>}
-    <TextoPorToque id="consumo-busca" label={traduzir("Buscar produto")} placeholder={traduzir("Buscar produto…")} value={busca} onValue={setBusca}
+    <TextoPorToque id="consumo-busca" label={traduzir("Buscar produto")} placeholder={traduzir("Buscar produto…")} value={busca} onValue={valor => { setBusca(valor); setPaginaProdutos(0); }}
       hint={traduzir("Toque duas vezes para digitar. Você também pode escolher pela categoria.")} />
     <div className="consumo-categorias" aria-label={traduzir("Filtrar por categoria")}>
       {["", ...categorias].map(nome => <Button key={nome} size="sm" variant={categoria === nome ? "accent" : "outline"}
-        aria-pressed={categoria === nome} onClick={() => setCategoria(nome)}>{nome || traduzir("Todas")}</Button>)}
-      {busca && <Button size="sm" variant="ghost" onClick={() => setBusca("")}>{" "}{traduzir("Limpar busca")}{" "}</Button>}
+        aria-pressed={categoria === nome} onClick={() => { setCategoria(nome); setPaginaProdutos(0); }}>{nome || traduzir("Todas")}</Button>)}
+      {busca && <Button size="sm" variant="ghost" onClick={() => { setBusca(""); setPaginaProdutos(0); }}>{" "}{traduzir("Limpar busca")}{" "}</Button>}
     </div>
-    <Checkbox label={traduzir("Somente selecionados")} checked={somenteSelecionados} onChange={setSomenteSelecionados} />
+    <Checkbox label={traduzir("Somente selecionados")} checked={somenteSelecionados} onChange={valor => { setSomenteSelecionados(valor); setPaginaProdutos(0); }} />
     {loading && !estoque ? <p className="muted">{" "}{traduzir("Carregando…")}{" "}</p> : !visiveis.length ? <EmptyState title={traduzir("Nenhum produto encontrado")} text={traduzir("Troque a categoria ou limpe a busca.")} /> :
-      <div className="consumo-produtos">{visiveis.map(produto => {
+      <><div className="consumo-produtos">{produtosDaPagina.map(produto => {
         const escolha = escolhas[produto.produtoId] ?? vazio();
         const atalhos = passos(produto.unidadeMedida);
         const passo = produto.unidadeMedida === "G" || produto.unidadeMedida === "ML" ? 10 : atalhos[0];
@@ -127,7 +137,10 @@ export function ConsumoRapido({ produtoInicial, onDone }: { produtoInicial: stri
             {escolha.quantidade > 0 && <Button variant="ghost" size="sm" disabled={incerto || enviando} onClick={() => mudar(produto.produtoId, { quantidade: 0 })}>{" "}{traduzir("Remover")}{" "}</Button>}</div>
           {indisponivel && <p className="field__hint">{" "}{traduzir("Sem saldo consumível.")}{" "}</p>}
         </section>;
-      })}</div>}
+      })}</div>
+      <Paginacao dados={null} totalItens={visiveis.length} itensPorPagina={tamanhoProdutos}
+        alterarTamanho={setTamanhoProdutos} opcoesTamanho={[30, 50]} pagina={paginaProdutos} alterar={setPaginaProdutos} />
+      </>}
     <div className="consumo-confirmacao"><span>{selecionados.length} {selecionados.length === 1 ? traduzir("produto selecionado") : traduzir("produtos selecionados")}</span>
       <Button icon="check" disabled={!selecionados.length || enviando} onClick={conferir}>{" "}{traduzir("Registrar consumo de")}{" "}{selecionados.length} {selecionados.length === 1 ? traduzir("item") : traduzir("itens")}</Button></div>
     {painel && <PainelQuantidade produto={painel.produtoNome} unidade={painel.unidadeMedida}

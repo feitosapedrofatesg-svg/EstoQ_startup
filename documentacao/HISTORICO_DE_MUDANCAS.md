@@ -1,5 +1,17 @@
 # Histórico de mudanças do EstoQ
 
+## 03/12/2026 — acesso operacional a notas fiscais e paginação em Consumo
+
+O perfil OPERACIONAL (identificador interno `COZINHA`) pode analisar e confirmar
+notas fiscais para registrar entradas, com autorização na interface e na API.
+Em Consumo, as listas de produtos e do histórico oferecem 30 ou 50 itens por
+página. Um teste Playwright isolado cobre as duas listas; o teste de histórico
+diário delimita o seu controle porque a tela agora contém duas paginações. A
+lista de produtos conserva a ordenação alfabética que já existia.
+
+O vídeo da tela de login preenche a coluna esquerda no desktop sem distorção;
+é recortado proporcionalmente para cobrir a área disponível.
+
 ## 03/12/2026 — filtros por coluna em Movimentações
 
 O histórico permite filtrar tipo, produto, lote, motivo e usuário diretamente nos títulos das colunas e ordenar data, tipo, produto, lote, quantidade, valor, motivo e usuário. As escolhas combinam com o período e os filtros existentes; a paginação acompanha o resultado. A aplicação ocorre sobre o histórico carregado para o período.

@@ -2,7 +2,7 @@
 
 Revisão: **02/11/2026**.
 
-A opção **Importar nota fiscal** fica em **Catálogo** e **Movimentações**, para o administrador.
+A opção **Importar nota fiscal** fica disponível para ADMIN e OPERACIONAL. Para o perfil OPERACIONAL, aparece junto às entradas e permite analisar e confirmar notas fiscais, sem acesso às funções administrativas.
 Enviar o documento gera uma revisão; somente **Confirmar entrada no estoque**
 cria produtos, lotes e movimentações.
 

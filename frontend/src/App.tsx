@@ -143,7 +143,7 @@ function AppRoutes() {
           }
         />
         <Route path="/entradas" element={<Guarded allow={canEnter}><Entradas /></Guarded>} />
-        <Route path="/notas-fiscais" element={<Guarded allow={isAdmin}><NotasFiscais /></Guarded>} />
+        <Route path="/notas-fiscais" element={<Guarded allow={canEnter}><NotasFiscais /></Guarded>} />
         <Route
           path="/consumo"
           element={

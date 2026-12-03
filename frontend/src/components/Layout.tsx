@@ -60,7 +60,10 @@ function buildNav(perfil: Perfil): NavGroup[] {
     operacao.push({ to: "/dashboard", label: "Visão geral", icon: "dashboard", end: true });
   }
 
-  if (perfil === "OPERACIONAL") operacao.push({ to: "/entradas", label: "Entradas", icon: "plus" });
+  if (perfil === "OPERACIONAL") operacao.push(
+    { to: "/entradas", label: "Entradas", icon: "plus" },
+    { to: "/notas-fiscais", label: "Importar nota fiscal", icon: "arrows" }
+  );
   const groups: NavGroup[] = [{ heading: "Operação", items: operacao }];
 
   if (perfil === "ADMIN" || perfil === "NUTRICIONISTA") {

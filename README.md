@@ -43,7 +43,8 @@ por item; zero exclui aquele item da impressão. É possível imprimir todos em
 folhas A4 ou em etiquetas individuais, em um único envio à impressora. Preparar
 ou repetir a impressão não cria entradas nem altera o estoque.
 
-Nas tabelas de Estoque e Catálogo, os títulos das colunas abrem menus para
+Na tela de Consumo, as listas de produtos e do histórico permitem escolher 30
+ou 50 itens por página. Nas tabelas de Estoque e Catálogo, os títulos das colunas abrem menus para
 ordenar e filtrar por categoria, unidade, saldo e situação. A ordenação é
 aplicada no banco antes da paginação. Movimentações também tem menus nos títulos
 para tipo, produto, lote, motivo e usuário, além de ordenação por data, quantidade
@@ -51,8 +52,8 @@ e valor. No celular, os mesmos controles aparecem acima da lista. A opção de
 limpar filtros restaura a consulta padrão; categorias carregam todas as páginas
 do cadastro.
 
-Cada restaurante tem os perfis ADMIN (gestão), OPERACIONAL (operações diárias;
-identificador interno `COZINHA`) e NUTRICIONISTA (CMV e relatórios). O perfil
+Cada restaurante tem os perfis ADMIN (gestão), OPERACIONAL (estoque, entradas
+manuais e importação de notas fiscais; identificador interno `COZINHA`) e NUTRICIONISTA (CMV e relatórios). O perfil
 PLATAFORMA é separado: administra restaurantes, não pertence a uma loja e tem
 acesso exclusivo ao backup completo.
 

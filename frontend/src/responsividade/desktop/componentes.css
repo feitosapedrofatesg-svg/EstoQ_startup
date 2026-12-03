@@ -1066,6 +1066,25 @@ code {
   grid-template-columns: minmax(0, 1.1fr) minmax(340px, 1fr);
 }
 
+@media (min-width: 861px) {
+  .login--page .login__side {
+    padding: 0;
+  }
+
+  .login--page .login__video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+  }
+
+  .login--page .login__message {
+    z-index: 1;
+  }
+}
+
 .filterbar {
   display: flex;
   align-items: center;

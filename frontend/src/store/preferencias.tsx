@@ -13,7 +13,7 @@ const CORES_NAVEGADOR:Record<Tema,{esquema:"only light"|"only dark";barra:string
 };
 function aplicar(p:Preferencias){
  const raiz=document.documentElement;const cores=CORES_NAVEGADOR[p.tema]??CORES_NAVEGADOR.claro;
- const esquemaMeta=p.tema==="escuro"?"dark":"light";
+ const esquemaMeta=p.tema==="escuro"?"dark":"only light";
  raiz.dataset.tema=p.tema;raiz.style.colorScheme=cores.esquema;raiz.style.fontSize=`${p.fonte}%`;
  document.querySelector('meta[name="color-scheme"]')?.setAttribute("content",esquemaMeta);
  document.querySelector('meta[name="theme-color"]')?.setAttribute("content",cores.barra);

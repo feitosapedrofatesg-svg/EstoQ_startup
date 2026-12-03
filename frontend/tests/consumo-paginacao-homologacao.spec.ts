@@ -22,5 +22,5 @@ test("homologação: lista de consumo alterna de 30 para 50 produtos", async ({ 
   await seletor.selectOption("50");
   await expect(seletor).toHaveValue("50");
   await expect(produtos).toHaveCount(50);
-  await expect(page.getByRole("region", { name: "Produto 031", exact: true })).toBeVisible();
+  await expect(produtos.nth(49)).toBeVisible();
 });

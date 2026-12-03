@@ -28,7 +28,7 @@
 | | 2.3.3 Animação por interação | ✅ | `prefers-reduced-motion` desliga animações, transições e o vídeo do login |
 | | 2.4.1 Saltar blocos | ⚠️ Parcial | Área autenticada usa `<main>`; **login e cadastro passam a usar `<main>` com a CR-009**. Ainda não há link "Pular para o conteúdo" |
 | | 2.4.3 Ordem do foco | ✅ | A ordem segue a leitura visual; janelas recebem o foco no primeiro campo |
-| | 2.4.6 Cabeçalhos e rótulos | ✅ | Um `<h1>` por tela, com subtítulo explicativo |
+| | 2.4.6 Cabeçalhos e rótulos | ⚠️ Parcial | Um `<h1>` por tela, com subtítulo explicativo. A tela de acesso negado não tem cabeçalho (P10 da [avaliação heurística](04-avaliacao-heuristica-nielsen.md)) |
 | | 2.4.7 Foco visível | ✅ | Estilo `:focus-visible` global e nos cartões clicáveis |
 | | 2.5.8 Tamanho do alvo (mínimo) | ✅ | Em telas de toque, botões pequenos sobem para 44 px de altura (`acessibilidade.css`) |
 | **Compreensível** | 3.1.1 Idioma da página | ✅ | `<html lang="pt-BR">` (conferido no site publicado) |
@@ -46,10 +46,11 @@
 | Botões de confirmação da contagem do balanço | Todos com o nome "OK" | Nome acessível "Confirmar item Arroz", "Confirmar item Feijão"... |
 | Login e cadastro sem região principal | `<div class="login__panel">` | `<main class="login__panel">` (mesmo visual) |
 
-Em 03/12/2026, as duas correções foram verificadas em uma cópia isolada, com 26 testes aprovados, incluindo as verificações da região principal de login e cadastro. A homologação avaliada em `d2145ec` ainda não continha o patch.
+Em 03/12/2026, as duas correções foram verificadas em uma cópia isolada, com 26 testes aprovados, incluindo as verificações da região principal de login e cadastro. A homologação avaliada em `d2145ec` ainda não continha o patch. Na revisão de Lucas, também em 03/12/2026, a homologação com a CR-009 mostrou uma região principal em `/login` e `/registro`, e o pacote publicado aplica o nome "Confirmar item &lt;produto&gt;" aos botões da contagem.
 
 ## 5.4 Pendências e próximos passos
 
 1. Incluir o link "Pular para o conteúdo" no topo da área autenticada (critério 2.4.1).
 2. Fazer um teste manual com leitor de tela (NVDA no Windows ou TalkBack no tablet) nas tarefas T1 e T4.
 3. Rodar o Lighthouse (aba Acessibilidade do Chrome) nas cinco telas principais e anexar as notas à entrega.
+4. Usar um cabeçalho na tela de acesso negado (critério 2.4.6, P10).

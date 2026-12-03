@@ -15,8 +15,8 @@
 | CR-005 | Bebidas e materiais de limpeza controlados por unidade | Corretiva | Alta | **Alto** | Aprovada | Concluída (retroativa) | `077fc84`, `38659d7` |
 | CR-006 | Login e cadastro com conta Google | Evolutiva | Média | Médio | Aprovada | Concluída (retroativa) | `a63efdb` |
 | CR-007 | Remover o botão "Planilha" da tela Estoque | Perfectiva | Baixa | Baixo | Aprovada (simplificada) | Concluída (retroativa) | `db057a5` |
-| CR-008 | Teste de sistema fim a fim com servidor e banco reais | Preventiva | Alta | Médio | **Aguardando CCB** | Em análise | branch `test/CR-008-teste-fim-a-fim` |
-| CR-009 | Acessibilidade: nome dos botões da contagem e região principal no login | Perfectiva | Média | Baixo | **Aguardando aprovação** | Em análise | branch `feature/CR-009-acessibilidade` |
+| CR-008 | Teste de sistema fim a fim com servidor e banco reais | Preventiva | Alta | Médio | **Aprovada** | Concluída (PR #3) | `132f000`, `CR-008-RESULTADO-LOCAL.md` |
+| CR-009 | Acessibilidade: nome dos botões da contagem e região principal no login | Perfectiva | Média | Baixo | **Aprovada** | Concluída (PR #4) | `31a412c`, `9066666` |
 
 > **Retroativa** = mudança decidida e implementada antes da formalização do processo; o registro foi reconstruído a partir do commit, da documentação e da data (ver item 1.7 do processo). Cada membro do CCB deve marcar a confirmação no fim de cada formulário.
 
@@ -38,7 +38,7 @@
 | **Decisão do CCB** | **Aprovada** em 11/09/2026 (registro retroativo) |
 | **Implementação** | Commit `a42805a` – `feat(usuarios): autenticação por sessão, perfis e auditoria`; ajuste `7581ce9` (CSRF × 403) |
 | **Verificação** | `SecurityIntegrationTest`, `LoginAttemptIntegrationTest`; revisão de segurança em `documentacao/REVISAO_SEGURANCA_2026_10_18.md` |
-| **Confirmação do CCB** | ☐ Lucas ☐ Ítalo ☐ Pedro |
+| **Confirmação do CCB** | ☑ Lucas ☑ Ítalo ☑ Pedro *(confirmado em 03/12/2026)* |
 
 ## CR-002: Login por e-mail e senha em vez de PIN
 
@@ -55,7 +55,7 @@
 | **Decisão do CCB** | **Aprovada** em 11/09/2026 (registro retroativo) |
 | **Implementação** | Commit `a42805a` (API de login) e `2045577` (tela de login); documento oficial do projeto, item 8.5 (Evolução do wireframe para o mockup) |
 | **Verificação** | `LoginAttemptIntegrationTest`; testes de interface de login |
-| **Confirmação do CCB** | ☐ Lucas ☐ Ítalo ☐ Pedro |
+| **Confirmação do CCB** | ☑ Lucas ☑ Ítalo ☑ Pedro *(confirmado em 03/12/2026)* |
 
 ## CR-003: Migração do banco de dados do Neon para o Supabase
 
@@ -72,7 +72,7 @@
 | **Decisão do CCB** | **Aprovada** em 18/10/2026 (registro retroativo, urgência emergencial) |
 | **Implementação** | Commit `bbd48f5` – `chore(supabase): prepara banco vazio e acesso inicial da plataforma`; `documentacao/DEPLOY_SUPABASE.md`, `documentacao/NEON_E_CONSUMO.md` |
 | **Verificação** | `SupabasePreparacaoIntegrationTest`; homologação de 21/10/2026 |
-| **Confirmação do CCB** | ☐ Lucas ☐ Ítalo ☐ Pedro |
+| **Confirmação do CCB** | ☑ Lucas ☑ Ítalo ☑ Pedro *(confirmado em 03/12/2026)* |
 
 ## CR-004: Mudança do servidor de Oregon para Virgínia
 
@@ -89,14 +89,14 @@
 | **Decisão do CCB** | **Aprovada** em 18/10/2026 (registro retroativo) |
 | **Implementação** | Commit `5ac7435` – `infra: migra backend para região Virgínia`; `documentacao/MIGRACAO_REGIAO_VIRGINIA.md` |
 | **Verificação** | Medição de latência em homologação (`documentacao/evidencias/homologacao-2026-10-21-*.json`) |
-| **Confirmação do CCB** | ☐ Lucas ☐ Ítalo ☐ Pedro |
+| **Confirmação do CCB** | ☑ Lucas ☑ Ítalo ☑ Pedro *(confirmado em 03/12/2026)* |
 
 ## CR-005: Bebidas e materiais de limpeza controlados por unidade
 
 | Campo | Registro |
 |---|---|
 | **Data da solicitação** | 02/11/2026 |
-| **Solicitante** | Equipe do projeto (confirmar quem pediu) |
+| **Solicitante** | Ítalo Schimitel e Lucas Mendes Lima |
 | **Tipo / Prioridade / Impacto / Urgência** | Corretiva / Alta / **Alto** (altera dados históricos) / Normal |
 | **Situação atual (antes)** | Bebidas cadastradas em litros/mililitros e limpeza em gramas: 30 garrafas de 500 ml viravam 15 L e o consumo baixava frações |
 | **Mudança proposta** | Bebidas e materiais de limpeza em **UN**; o volume ou peso fica só no nome. Converter o histórico quando houver evidência segura |
@@ -106,14 +106,14 @@
 | **Decisão do CCB** | **Aprovada** em 02/11/2026 (registro retroativo) |
 | **Implementação** | Commits `077fc84` e `38659d7` |
 | **Verificação** | Testes de integração de estoque e notas; auditoria somente leitura `scripts/AuditarEmbalagens.java` |
-| **Confirmação do CCB** | ☐ Lucas ☐ Ítalo ☐ Pedro |
+| **Confirmação do CCB** | ☑ Lucas ☑ Ítalo ☑ Pedro *(confirmado em 03/12/2026)* |
 
 ## CR-006: Login e cadastro com conta Google
 
 | Campo | Registro |
 |---|---|
 | **Data da solicitação** | 25/10/2026 |
-| **Solicitante** | Equipe do projeto (confirmar quem pediu) |
+| **Solicitante** | Ítalo Schimitel e Lucas Mendes Lima |
 | **Tipo / Prioridade / Impacto / Urgência** | Evolutiva / Média / Médio / Normal |
 | **Mudança proposta** | Botão "Entrar com Google" no login e no cadastro, vinculando a conta Google ao usuário |
 | **Justificativa** | Reduz a digitação no tablet (efeito colateral da CR-002) e o esquecimento de senha |
@@ -122,7 +122,7 @@
 | **Decisão do CCB** | **Aprovada** em 25/10/2026 (registro retroativo) |
 | **Implementação** | Commit `a63efdb` – `feat(auth): adiciona login e cadastro com Google` |
 | **Verificação** | `GoogleOAuthIntegrationTest`, `GoogleLoginIntegrationTest`, `login-google.spec.ts` |
-| **Confirmação do CCB** | ☐ Lucas ☐ Ítalo ☐ Pedro |
+| **Confirmação do CCB** | ☑ Lucas ☑ Ítalo ☑ Pedro *(confirmado em 03/12/2026)* |
 
 ## CR-007: Remover o botão "Planilha" da tela Estoque
 
@@ -138,7 +138,7 @@
 | **Decisão** | **Aprovada por fluxo simplificado** (impacto baixo: PO + gerente do projeto) em 27/11/2026 (registro retroativo) |
 | **Implementação** | Commit `db057a5` – `fix(estoque): remove botão de planilha da tela` |
 | **Verificação** | Suíte completa de 27/11/2026: 244 testes do servidor (241 aprovados, 3 ignorados) e testes de interface |
-| **Confirmação** | ☐ Lucas ☐ Ítalo |
+| **Confirmação** | ☑ Lucas ☑ Ítalo *(confirmado em 03/12/2026)* |
 
 ---
 
@@ -154,9 +154,9 @@
 | **Justificativa** | Atender ao requisito de teste de sistema e detectar falhas de integração entre front, servidor e banco que os testes simulados não pegam |
 | **ICs afetados** | IC-04 Testes (novo arquivo e nova configuração) · IC-11 Plano de testes |
 | **Análise de impacto** | **Escopo:** só adiciona testes, não muda código de produção. **Prazo:** 1 dia. **Custo:** zero. **Risco:** teste frágil se a interface mudar; mitigado usando rótulos acessíveis. Não roda na CI (exige servidor e banco), roda antes de cada promoção para `main` |
-| **Decisão do CCB** | ☐ Aprovada ☐ Rejeitada ☐ Adiada · Data: ___/___/2026 · Ata: [`ata-ccb-2026-12.md`](ata-ccb-2026-12.md) |
-| **Implementação** | Branch `test/CR-008-teste-fim-a-fim` → PR para `dev` |
-| **Verificação** | Execução local com `1 passed` e relatório HTML anexado ao PR |
+| **Decisão do CCB** | ☑ Aprovada (unanimidade: Lucas, Ítalo e Pedro) · Data: 03/12/2026 · Ata: [`ata-ccb-2026-12.md`](ata-ccb-2026-12.md) |
+| **Implementação** | Branch `test/CR-008-teste-fim-a-fim` → PR #3 integrado em `dev` (commit `132f000`) |
+| **Verificação** | Execução local em 03/12/2026 com `1 passed` em 9,8 s (saldo 6,5 kg e CMV R$ 17,50 — [`CR-008-RESULTADO-LOCAL.md`](../testes/CR-008-RESULTADO-LOCAL.md)) e validação em homologação ([`CR-008-RESULTADO-HOMOLOGACAO.md`](../testes/CR-008-RESULTADO-HOMOLOGACAO.md)) |
 
 ## CR-009: Acessibilidade nos botões da contagem e no login
 
@@ -170,6 +170,6 @@
 | **Justificativa** | WCAG 2.2: critérios 4.1.2 (nome, função, valor) e 2.4.1 (saltar blocos); heurísticas H4 e H6 |
 | **ICs afetados** | IC-03 Front-end: `components/balanco/ItensContagem.tsx`, `pages/Login.tsx`, `pages/Registro.tsx`, `lib/traducoes.ts`; IC-04 Testes: `tests/sincronizacao.spec.ts` |
 | **Análise de impacto** | 5 arquivos, +13/−8 linhas. Visual inalterado. Sem banco e sem servidor. Risco: testes que procuravam o botão pelo nome "OK" (4 linhas em `sincronizacao.spec.ts`, atualizadas) |
-| **Decisão** | ☐ Aprovada (fluxo simplificado: PO + gerente do projeto) · Data: ___/___/2026 |
-| **Implementação** | Branch `feature/CR-009-acessibilidade` → PR para `dev` (patch pronto em `patches/CR-009-acessibilidade.patch`) |
-| **Verificação** | 184 testes de interface aprovados em 30/11/2026; checagem de tipos TypeScript sem erros |
+| **Decisão** | ☑ Aprovada (unanimidade no CCB: Lucas, Ítalo e Pedro) · Data: 03/12/2026 · Ata: [`ata-ccb-2026-12.md`](ata-ccb-2026-12.md) |
+| **Implementação** | Branch `feature/CR-009-acessibilidade` → PR #4 integrado em `dev` (commits `31a412c` / `9066666`) |
+| **Verificação** | 184 testes de interface aprovados em 30/11/2026; CI verde em `dev`, `homologacao` e `main` (`v1.0.0`) |

@@ -6,7 +6,18 @@ import { definirIdioma, type Idioma } from "../lib/i18n";
 export type Tema="claro"|"escuro"|"original"|"terroso"|"roxo"|"verde"|"azul";
 export interface Preferencias {tema:Tema;fonte:number;idioma:Idioma}
 export const PADRAO:Preferencias={tema:"claro",fonte:100,idioma:"pt-BR"};
-function aplicar(p:Preferencias){document.documentElement.dataset.tema=p.tema;document.documentElement.style.fontSize=`${p.fonte}%`;definirIdioma(p.idioma);}
+const CORES_NAVEGADOR:Record<Tema,{esquema:"light"|"dark";barra:string}>={
+ claro:{esquema:"light",barra:"#f7f9fc"},escuro:{esquema:"dark",barra:"#141920"},
+ original:{esquema:"light",barra:"#f9f4f2"},terroso:{esquema:"light",barra:"#f5f0eb"},
+ roxo:{esquema:"light",barra:"#f8f4fc"},verde:{esquema:"light",barra:"#f3f9f3"},azul:{esquema:"light",barra:"#f2f7fb"},
+};
+function aplicar(p:Preferencias){
+ const raiz=document.documentElement;const cores=CORES_NAVEGADOR[p.tema]??CORES_NAVEGADOR.claro;
+ raiz.dataset.tema=p.tema;raiz.style.colorScheme=cores.esquema;raiz.style.fontSize=`${p.fonte}%`;
+ document.querySelector('meta[name="color-scheme"]')?.setAttribute("content",cores.esquema);
+ document.querySelector('meta[name="theme-color"]')?.setAttribute("content",cores.barra);
+ definirIdioma(p.idioma);
+}
 const Ctx=createContext<{preferencias:Preferencias;salvar:(p:Preferencias)=>Promise<void>;erro:string}>({preferencias:PADRAO,salvar:async()=>{},erro:""});
 export function PreferenciasProvider({children}:{children:ReactNode}) {
  const {user}=useAuth();const [preferencias,setPreferencias]=useState(PADRAO);const [erro,setErro]=useState("");const revisao=useRef(0);

@@ -183,7 +183,7 @@ export function Catalogo() {
         {personalizado && <div className="table-filtros-ativos">
           {tab === "produtos" && categoria && <span>{traduzir("Categoria")}: {todasCats?.find(c => String(c.id) === categoria)?.nome ?? categoria}</span>}
           {tab === "produtos" && unidade && <span>{traduzir("Unidade")}: {unidade}</span>}
-          <Button variant="ghost" size="sm" icon="x" onClick={limpar}>{traduzir("Limpar filtros e ordenação")}</Button>
+          <Button className="table-filtros-ativos__limpar" variant="ghost" size="sm" icon="x" onClick={limpar}>{traduzir("Limpar filtros e ordenação")}</Button>
         </div>}
         {error && <div role="alert" className="alertbanner alertbanner--bad">{traduzir(error)}</div>}
         {tab === "produtos" ? (

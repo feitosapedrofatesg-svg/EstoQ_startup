@@ -56,6 +56,9 @@ identificador interno `COZINHA`) e NUTRICIONISTA (CMV e relatórios). O perfil
 PLATAFORMA é separado: administra restaurantes, não pertence a uma loja e tem
 acesso exclusivo ao backup completo.
 
+As opções de Tema nas Configurações controlam as cores do app e os controles do
+navegador. O modo escuro do celular não substitui o tema escolhido no EstoQ.
+
 ## Stack
 
 | Camada | Tecnologia |

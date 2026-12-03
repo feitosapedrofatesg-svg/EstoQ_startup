@@ -1063,6 +1063,8 @@ a:hover {
 .coluna-menu__filtros { margin-top: 8px; padding-top: 10px; border-top: 1px solid var(--line); }
 .coluna-menu__lista { max-height: 240px; overflow-y: auto; margin-top: 8px; }
 .table-filtros-ativos { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; font-size: var(--t-1); color: var(--muted); }
+.table-filtros-ativos__limpar { align-self: center; flex: 0 0 auto; margin-left: auto; }
+.table-toolbar { display: flex; align-items: center; justify-content: flex-end; margin-bottom: 12px; }
 @media (max-width: 1024px) {
   .table-colunas-mobile { display: flex; flex-wrap: wrap; gap: 6px 12px; margin: 8px 0 12px; }
   .table-colunas-mobile .coluna-menu__botao { min-height: 44px; padding: 6px 10px; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface); }

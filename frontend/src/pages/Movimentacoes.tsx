@@ -285,7 +285,7 @@ export function Movimentacoes() {
           <p className="muted">{" "}{traduzir("Carregando…")}{" "}</p>
         ) : (
           <>
-            {filtrosAtivos && <div className="table-toolbar"><Button variant="ghost" size="sm" icon="x" onClick={limparFiltrosColunas}>{traduzir("Limpar filtros e ordenação")}</Button></div>}
+            {filtrosAtivos && <div className="table-toolbar"><Button className="table-filtros-ativos__limpar" variant="ghost" size="sm" icon="x" onClick={limparFiltrosColunas}>{traduzir("Limpar filtros e ordenação")}</Button></div>}
             <DataTable
               caption={traduzir("Movimentações do estoque")}
               headers={[traduzir("Quando"), traduzir("Tipo"), traduzir("Produto"), traduzir("Lote"), traduzir("Quantidade"), traduzir("Valor"), traduzir("Motivo"), traduzir("Usuário"), ""]}

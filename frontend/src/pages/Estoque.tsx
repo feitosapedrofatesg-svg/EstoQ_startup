@@ -125,7 +125,7 @@ export function Estoque() {
         {personalizado && <div className="table-filtros-ativos">
           {categoria && <span>{traduzir("Categoria")}: {categorias?.find(c => String(c.id) === categoria)?.nome ?? categoria}</span>}
           {unidade && <span>{traduzir("Unidade")}: {unidade}</span>}
-          <Button variant="ghost" size="sm" icon="x" onClick={limpar}>{traduzir("Limpar filtros e ordenação")}</Button>
+          <Button className="table-filtros-ativos__limpar" variant="ghost" size="sm" icon="x" onClick={limpar}>{traduzir("Limpar filtros e ordenação")}</Button>
         </div>}
         {error && <div className="alertbanner alertbanner--bad">{traduzir(error)}</div>}
           <DataTable

@@ -88,7 +88,7 @@ pedido. Esses dois valores não fazem parte da exportação Nutrigo:
 
 As cores do site e dos controles nativos do navegador seguem o tema escolhido em Configurações. O tema Claro é o padrão; Escuro e os temas de cor seguem disponíveis dentro do aplicativo. A preferência de aparência do sistema operacional ou do celular não troca o tema do EstoQ.
 
-O aplicativo define `color-scheme` explicitamente e atualiza a cor da barra do navegador móvel conforme o tema do EstoQ. Ao escolher Claro, Original, Terroso, Roxo, Verde ou Azul, o navegador recebe esquema claro; Escuro habilita o esquema escuro para seus controles. A folha de estilos também declara explicitamente o esquema Claro do tema Claro. A identidade visual do app permanece controlada pelos tokens CSS dos temas.
+O aplicativo define `color-scheme: only light` nos temas claros e `color-scheme: only dark` somente no tema Escuro. O modificador `only` impede que o navegador substitua o esquema e escureça a página automaticamente. A cor da barra móvel também acompanha o tema escolhido. A identidade visual do app permanece controlada pelos tokens CSS dos temas.
 
 | Cor | Finalidade |
 | --- | --- |

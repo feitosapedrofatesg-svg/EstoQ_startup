@@ -6,15 +6,16 @@ import { definirIdioma, type Idioma } from "../lib/i18n";
 export type Tema="claro"|"escuro"|"original"|"terroso"|"roxo"|"verde"|"azul";
 export interface Preferencias {tema:Tema;fonte:number;idioma:Idioma}
 export const PADRAO:Preferencias={tema:"claro",fonte:100,idioma:"pt-BR"};
-const CORES_NAVEGADOR:Record<Tema,{esquema:"light"|"dark";barra:string}>={
- claro:{esquema:"light",barra:"#f7f9fc"},escuro:{esquema:"dark",barra:"#141920"},
- original:{esquema:"light",barra:"#f9f4f2"},terroso:{esquema:"light",barra:"#f5f0eb"},
- roxo:{esquema:"light",barra:"#f8f4fc"},verde:{esquema:"light",barra:"#f3f9f3"},azul:{esquema:"light",barra:"#f2f7fb"},
+const CORES_NAVEGADOR:Record<Tema,{esquema:"only light"|"only dark";barra:string}>={
+ claro:{esquema:"only light",barra:"#f7f9fc"},escuro:{esquema:"only dark",barra:"#141920"},
+ original:{esquema:"only light",barra:"#f9f4f2"},terroso:{esquema:"only light",barra:"#f5f0eb"},
+ roxo:{esquema:"only light",barra:"#f8f4fc"},verde:{esquema:"only light",barra:"#f3f9f3"},azul:{esquema:"only light",barra:"#f2f7fb"},
 };
 function aplicar(p:Preferencias){
  const raiz=document.documentElement;const cores=CORES_NAVEGADOR[p.tema]??CORES_NAVEGADOR.claro;
+ const esquemaMeta=p.tema==="escuro"?"dark":"light";
  raiz.dataset.tema=p.tema;raiz.style.colorScheme=cores.esquema;raiz.style.fontSize=`${p.fonte}%`;
- document.querySelector('meta[name="color-scheme"]')?.setAttribute("content",cores.esquema);
+ document.querySelector('meta[name="color-scheme"]')?.setAttribute("content",esquemaMeta);
  document.querySelector('meta[name="theme-color"]')?.setAttribute("content",cores.barra);
  definirIdioma(p.idioma);
 }

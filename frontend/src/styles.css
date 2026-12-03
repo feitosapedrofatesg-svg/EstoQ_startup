@@ -60,7 +60,7 @@
   /* Mantém inclusive a cor da sombra existente do botão de recalcular CMV. */
   --shadow-accent: #d95e0e;
 
-  color-scheme: light;
+  color-scheme: only light;
 }
 
 /* -------------------------------------------------- reset */

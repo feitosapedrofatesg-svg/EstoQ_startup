@@ -6,7 +6,7 @@ O histórico permite filtrar tipo, produto, lote, motivo e usuário diretamente 
 
 ## 03/12/2026 — cores controladas pelo tema do EstoQ
 
-Preferência escura do celular não muda mais a aparência da aplicação por conta própria. O esquema dos controles do navegador e a barra móvel acompanham o tema selecionado em Configurações. O botão Limpar filtros e ordenação fica alinhado à direita junto aos filtros nas tabelas.
+Preferência escura do celular não muda mais a aparência da aplicação por conta própria. `color-scheme: only light` bloqueia o escurecimento automático nos temas claros, e `only dark` vale somente quando selecionado no EstoQ. O esquema dos controles do navegador e a barra móvel acompanham o tema escolhido em Configurações. O botão Limpar filtros e ordenação fica alinhado à direita junto aos filtros nas tabelas.
 
 ## 02/12/2026 — desktop, colunas e etiquetas da nota fiscal
 

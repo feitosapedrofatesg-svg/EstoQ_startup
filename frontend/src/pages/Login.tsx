@@ -76,7 +76,7 @@ export function Login() {
         </div>
       </div>
 
-      <div className="login__panel">
+      <main className="login__panel">
         <form className="login__form" onSubmit={submit} noValidate>
           <h1 className="login__title">{" "}{traduzir("Entrar")}{" "}</h1>
           <p className="login__subtitle">
@@ -139,7 +139,7 @@ export function Login() {
         <p className="login__foot">
           {" "}{traduzir("Problemas para entrar? Fale com o administrador da cozinha.")}{" "}</p>
         <LinksPublicos />
-      </div>
+      </main>
     </div>
   );
 }

@@ -69,7 +69,7 @@ test("contagem remota atualiza campo livre e preserva rascunho em conflito", asy
   await avisar(page, ["BALANCOS"]);
   await expect(page.getByText("Esta contagem mudou em outra sessão.")).toBeVisible();
   await expect(campo).toHaveValue("9");
-  await expect(page.getByRole("button", { name: "OK", exact: true })).toBeDisabled();
+  await expect(page.getByRole("button", { name: /^Confirmar item / })).toBeDisabled();
   await page.getByRole("button", { name: "Recarregar contagem" }).click();
   await expect(campo).toHaveValue("6");
 });
@@ -87,17 +87,17 @@ test("conclusão remota remove edição e avisa sobre o rascunho não salvo", as
 test("gravação usa a versão consultada e sucesso depende da resposta do servidor", async ({ page }) => {
   const estado = await prepararBalanco(page);
   await page.getByLabel("Contagem de Arroz").fill("9");
-  await page.getByRole("button", { name: "OK", exact: true }).click();
+  await page.getByRole("button", { name: /^Confirmar item / }).click();
   await expect(page.getByText("Contagem salva", { exact: true })).toBeVisible();
   expect(estado.gravacoes).toEqual([{ quantidadeFisica: 9, version: 1 }]);
-  await expect(page.getByRole("button", { name: "OK", exact: true })).toBeDisabled();
+  await expect(page.getByRole("button", { name: /^Confirmar item / })).toBeDisabled();
 });
 
 test("409 recupera balanço concluído mesmo quando o aviso não chegou", async ({ page }) => {
   const estado = await prepararBalanco(page);
   await page.getByLabel("Contagem de Arroz").fill("9");
   estado.rejeitar = true; estado.balanco.status = "CONCLUIDO"; estado.balanco.version++;
-  await page.getByRole("button", { name: "OK", exact: true }).click();
+  await page.getByRole("button", { name: /^Confirmar item / }).click();
   await expect(page.getByText("Contagem não salva", { exact: true })).toBeVisible();
   await expect(page.getByLabel("Contagem de Arroz")).toHaveCount(0);
   await expect(page.getByText("Contagem salva", { exact: true })).toHaveCount(0);

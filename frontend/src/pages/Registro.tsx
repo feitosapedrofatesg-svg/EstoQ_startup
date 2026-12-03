@@ -78,7 +78,7 @@ export function Registro() {
         </blockquote>
       </div>
 
-      <div className="login__panel">
+      <main className="login__panel">
         <form className="login__form" onSubmit={submit} noValidate>
           <h1 className="login__title">{" "}{traduzir("Criar conta")}{" "}</h1>
           <p className="login__subtitle">
@@ -157,7 +157,7 @@ export function Registro() {
         <p className="login__foot">
           {" "}{traduzir("Os dados da sua cozinha ficam isolados: só quem a sua equipe acessa é você.")}{" "}</p>
         <LinksPublicos />
-      </div>
+      </main>
     </div>
   );
 }

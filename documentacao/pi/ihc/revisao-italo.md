@@ -17,8 +17,8 @@
 Durante a navegação completa pelas telas no computador, o avaliador verificou os fluxos operacionais e gerenciais disponíveis na versão `v1.0.0` em homologação:
 
 - **Achados de acessibilidade cobertos pela CR-009 (P1 e P2):** considerados atendidos na versão `v1.0.0` (PR #4 / commit `31a412c`), com os ajustes aplicados nos botões de confirmação da contagem do balanço físico e na região `<main>` de Login e Cadastro.
-- **Demais itens listados na avaliação heurística (P3 a P9):** na navegação funcional realizada pelo computador, o avaliador considerou os fluxos operacionais atendidos e sem impedimentos perceptíveis para o uso esperado na entrega `v1.0.0`.
-  - *Nota de rastreabilidade:* itens de escopo evolutivo ou de inspeção de leitor de tela/código sem alteração específica na `v1.0.0` (como estorno direto em Consumo, central de ajuda dedicada e refinamentos de teclado/paginação documentados em [04-avaliacao-heuristica-nielsen.md](04-avaliacao-heuristica-nielsen.md)) permanecem preservados na avaliação principal para acompanhamento futuro.
+- **Demais itens (P3 a P9):** a navegação funcional em desktop não encontrou impedimento operacional nos fluxos percorridos. Esta revisão não repete a inspeção de código e de leitor de tela feita por Lucas: os achados P3, P6, P7, P8 e P9 seguem em aberto em [04-avaliacao-heuristica-nielsen.md](04-avaliacao-heuristica-nielsen.md), assim como o achado novo P10 (tela de acesso negado sem cabeçalho).
+  - *Como ler os dois registros:* este documento confirma que os fluxos funcionam no uso cotidiano; a revisão de Lucas registra o que ainda deve ser corrigido. São complementares, não divergentes.
 
 ## 3. Novos problemas encontrados
 

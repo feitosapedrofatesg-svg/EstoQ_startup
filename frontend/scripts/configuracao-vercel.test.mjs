@@ -7,6 +7,12 @@ test("main mantém a API de produção e os cabeçalhos de segurança", () => {
   assert.equal(config.rewrites[0].destination, "https://estoq-backend-va.onrender.com/api/:path*");
   assert.ok(config.headers[0].headers.some(h => h.key === "X-Content-Type-Options"));
   assert.match(config.buildCommand, /VITE_AMBIENTE=producao/);
+  assert.deepEqual(config.redirects, [{
+    source: "/api/oauth2/authorization/google",
+    missing: [{ type: "host", value: "estoq.site" }],
+    destination: "https://estoq.site/api/oauth2/authorization/google",
+    permanent: false,
+  }]);
 });
 
 test("homologacao usa sua API mesmo sendo a branch principal de outro projeto Vercel", () => {
@@ -14,6 +20,7 @@ test("homologacao usa sua API mesmo sendo a branch principal de outro projeto Ve
     ESTOQ_API_ORIGIN: "https://backend-teste.onrender.com/" });
   assert.equal(config.rewrites[0].destination, "https://backend-teste.onrender.com/api/:path*");
   assert.match(config.buildCommand, /VITE_AMBIENTE=homologacao/);
+  assert.deepEqual(config.redirects, []);
 });
 
 test("preview sem backend próprio falha em vez de usar produção", () => {

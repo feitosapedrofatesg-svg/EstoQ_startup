@@ -57,6 +57,7 @@ class GoogleOAuthIntegrationTest {
         var parametros = GoogleProvedorTeste.parametros(URI.create(resultado.getResponse().getRedirectedUrl()).getRawQuery());
         assertEquals(GoogleProvedorTeste.ORIGEM + "/api/login/oauth2/code/google", parametros.get("redirect_uri"));
         assertEquals("S256", parametros.get("code_challenge_method"));
+        assertEquals("select_account", parametros.get("prompt"));
         assertTrue(parametros.get("scope").contains("openid"));
         assertFalse(parametros.get("scope").contains("gmail"));
         return new Inicio((MockHttpSession) resultado.getRequest().getSession(), parametros);

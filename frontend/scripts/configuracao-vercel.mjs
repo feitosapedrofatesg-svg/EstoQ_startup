@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 
 const base = JSON.parse(readFileSync(new URL("../vercel.base.json", import.meta.url), "utf8"));
 const API_PRODUCAO = "https://estoq-backend-va.onrender.com";
+const INICIO_GOOGLE = "/api/oauth2/authorization/google";
 
 export function criarConfiguracao(variaveis) {
   if (variaveis.ESTOQ_AMBIENTE && !["homologacao", "producao"].includes(variaveis.ESTOQ_AMBIENTE))
@@ -24,6 +25,15 @@ export function criarConfiguracao(variaveis) {
     buildCommand: `VITE_AMBIENTE=${homologacao ? "homologacao" : "producao"} npm run build`,
     outputDirectory: "dist",
     headers: base.headers,
+    redirects: homologacao ? [] : [
+      // A sessão OAuth precisa nascer no mesmo domínio que recebe o retorno do Google.
+      {
+        source: INICIO_GOOGLE,
+        missing: [{ type: "host", value: "estoq.site" }],
+        destination: `https://estoq.site${INICIO_GOOGLE}`,
+        permanent: false,
+      },
+    ],
     rewrites: [
       { source: "/api/:path*", destination: `${api}/api/:path*` },
       { source: "/(.*)", destination: "/index.html" },

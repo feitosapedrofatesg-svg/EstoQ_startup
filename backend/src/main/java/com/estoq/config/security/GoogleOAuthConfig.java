@@ -58,7 +58,10 @@ public class GoogleOAuthConfig {
     public void configurar(HttpSecurity http, ClientRegistrationRepository clientes,
             OAuth2AuthorizedClientRepository autorizacoes) throws Exception {
         var pedidos = new DefaultOAuth2AuthorizationRequestResolver(clientes, "/api/oauth2/authorization");
-        pedidos.setAuthorizationRequestCustomizer(OAuth2AuthorizationRequestCustomizers.withPkce());
+        pedidos.setAuthorizationRequestCustomizer(pedido -> {
+            OAuth2AuthorizationRequestCustomizers.withPkce().accept(pedido);
+            pedido.additionalParameters(parametros -> parametros.put("prompt", "select_account"));
+        });
         var usuarioGoogle = new OidcUserService();
         // Google já entrega os dados necessários no ID token validado.
         usuarioGoogle.setRetrieveUserInfo(pedido -> false);
@@ -73,8 +76,24 @@ public class GoogleOAuthConfig {
                     limpar(req, res);
                     boolean cancelado = erro instanceof OAuth2AuthenticationException e
                             && "access_denied".equals(e.getError().getErrorCode());
+                    if (!cancelado) {
+                        log.warn("Retorno Google rejeitado ({}, sessão OAuth presente: {})",
+                                motivoOAuth(erro), req.isRequestedSessionIdValid());
+                    }
                     res.sendRedirect(config.getUrlPublica() + "/login?google=" + (cancelado ? "cancelado" : "erro"));
                 }));
+    }
+
+    private static String motivoOAuth(Exception erro) {
+        if (!(erro instanceof OAuth2AuthenticationException oauth)) {
+            return erro.getClass().getSimpleName();
+        }
+        return switch (oauth.getError().getErrorCode()) {
+            case "authorization_request_not_found", "invalid_state_parameter", "invalid_nonce",
+                    "invalid_token_response", "invalid_id_token", "invalid_grant",
+                    "invalid_client", "server_error", "temporarily_unavailable" -> oauth.getError().getErrorCode();
+            default -> "outro_erro_oauth";
+        };
     }
 
     private RestClientAuthorizationCodeTokenResponseClient clienteTokens() {

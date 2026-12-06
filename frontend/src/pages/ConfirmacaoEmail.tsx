@@ -19,19 +19,21 @@ function PaginaEmail({ titulo, children }: { titulo: string; children: ReactNode
 }
 
 export function ConfirmarEmail() {
-  const [token, setToken] = useState(() => new URLSearchParams(window.location.hash.slice(1)).get("token") ?? "");
+  const [token, setToken] = useState(() => new URLSearchParams(window.location.hash.slice(1)).get("token")
+    ?? window.history.state?.confirmacaoEmailToken ?? "");
   const [confirmado, setConfirmado] = useState(false);
   const [loading, setLoading] = useState(false);
   const [erro, setErro] = useState("");
   useEffect(() => {
-    // Remove o token da barra; não o envia em URL de API nem o salva no navegador.
-    window.history.replaceState(window.history.state, "", window.location.pathname);
+    // Mantém o token no histórico da página, sem o expor na barra, para suportar recargas.
+    if (token) window.history.replaceState({ ...window.history.state, confirmacaoEmailToken: token }, "", window.location.pathname);
   }, []);
 
   async function confirmar() {
     setLoading(true); setErro("");
     try {
       await api.post("/api/auth/email/confirmar", { token });
+      window.history.replaceState({}, "", window.location.pathname);
       setConfirmado(true); setToken("");
     } catch (e) { setErro(mensagemErro(e)); }
     finally { setLoading(false); }

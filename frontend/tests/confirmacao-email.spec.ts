@@ -19,6 +19,9 @@ test("abrir link não confirma, token sai da barra e só o botão envia o POST",
   await expect(page.getByRole("button", { name: "Confirmar e-mail", exact: true })).toBeVisible();
   await expect(page).toHaveURL(/\/confirmar-email$/);
   expect(envios).toHaveLength(0);
+  await page.reload();
+  await expect(page.getByRole("button", { name: "Confirmar e-mail", exact: true })).toBeVisible();
+  expect(envios).toHaveLength(0);
   await page.getByRole("button", { name: "Confirmar e-mail", exact: true }).click();
   await expect(page.getByRole("heading", { name: "E-mail confirmado", exact: true })).toBeVisible();
   expect(envios).toEqual([{ token }]);

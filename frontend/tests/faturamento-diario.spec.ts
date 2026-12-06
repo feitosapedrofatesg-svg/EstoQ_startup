@@ -93,6 +93,7 @@ test("relatórios iniciam em hoje, distinguem zero de pendência e permitem corr
   await expect(page.getByLabel("De", { exact: true })).toHaveValue("2026-10-19");
   await expect(page.getByLabel("Até", { exact: true })).toHaveValue("2026-10-19");
   await expect(page.locator("#faturamento-valor")).toHaveValue("100");
+  await expect(page.getByRole("button", { name: "Recarregar faturamento", exact: true })).toHaveCount(0);
   await page.locator("#faturamento-valor").fill("0");
   await page.getByRole("button", { name: "Salvar faturamento", exact: true }).click();
   await expect(page.getByText(/Faturamento total igual a zero/)).toBeVisible();
@@ -190,7 +191,7 @@ test("atualização em segundo plano preserva rascunho e versão para detectar c
   await expect(page.getByRole("alert")).toContainText("O faturamento deste dia mudou");
   expect(estado.envios[0].version).toBe(0);
   await expect(page.locator("#faturamento-valor")).toHaveValue("150");
-  await page.getByRole("button", { name: "Recarregar faturamento", exact: true }).click();
+  await page.reload();
   await expect(page.locator("#faturamento-valor")).toHaveValue("900");
   await page.locator("#faturamento-valor").fill("200");
   await page.getByRole("button", { name: "Salvar faturamento", exact: true }).click();

@@ -2407,10 +2407,6 @@ export const traducoes: Record<string, [string,string]> = {
     "Reload count",
     "Recargar conteo"
   ],
-  "Recarregar faturamento": [
-    "Reload revenue",
-    "Recargar facturación"
-  ],
   "Redefinir senha": [
     "Reset password",
     "Restablecer contraseña"

@@ -126,21 +126,18 @@ for (const width of [320, 1440]) {
   });
 }
 
-test("botões do Dashboard usam o relevo de Recalcular e preservam o foco por teclado", async ({ page }) => {
+test("Visão geral mantém o botão de salvar faturamento acessível por teclado", async ({ page }) => {
   await prepararDashboard(page);
-  const reload = page.getByRole("button", { name: "Recarregar faturamento", exact: true });
-  await expect(reload).toHaveClass(/btn--raised/);
-  await expect(reload).not.toHaveClass(/dashboard-tactile-control/);
-  await expect(reload).toHaveCSS("box-shadow", "rgb(217, 94, 14) 0px 3px 0px 0px");
-  await reload.focus();
-  await page.keyboard.down(" ");
-  await expect.poll(() => deslocamento(reload)).toEqual([0, 1]);
-  await page.keyboard.up(" ");
-  await expect.poll(() => deslocamento(reload)).toEqual([0, 0]);
-  await expect(reload).toBeFocused();
-  expect(await reload.evaluate(el => getComputedStyle(el).outlineStyle)).toBe("solid");
-  await expect(page.getByRole("button", { name: "Salvar faturamento", exact: true })).toBeDisabled();
-  await expect(page.getByRole("button", { name: "Salvar faturamento", exact: true })).not.toHaveClass(/dashboard-tactile-control/);
+  const salvar = page.getByRole("button", { name: "Salvar faturamento", exact: true });
+  await expect(salvar).toBeDisabled();
+  await expect(salvar).toHaveClass(/btn--raised/);
+  await expect(salvar).not.toHaveClass(/dashboard-tactile-control/);
+  await expect(page.getByRole("button", { name: "Recarregar faturamento", exact: true })).toHaveCount(0);
+  const valor = page.getByRole("textbox", { name: "Faturamento do dia (R$)", exact: true });
+  await valor.fill("100");
+  await valor.press("Tab");
+  await expect(salvar).toBeFocused();
+  expect(await salvar.evaluate(el => getComputedStyle(el).outlineStyle)).toBe("solid");
   await expect(page.locator(".bell__btn")).not.toHaveClass(/dashboard-tactile-control/);
 });
 

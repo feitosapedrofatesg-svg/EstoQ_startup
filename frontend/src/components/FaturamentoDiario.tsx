@@ -89,9 +89,6 @@ export function FaturamentoDiario({ inicio, fim, historico = false }: { inicio: 
           onChange={e => { setValor(e.target.value); setAlterado(true); setFalha(null); }} />
       </Field>
       <Button type="submit" variant="good" loading={salvando} disabled={loading || !!error || !alterado}>{" "}{traduzir("Salvar faturamento")}{" "}</Button>
-      <Button type="button" variant="ghost" disabled={salvando} onClick={() => {
-        setAlterado(false); setFalha(null); void refresh();
-      }}>{" "}{traduzir("Recarregar faturamento")}{" "}</Button>
     </form>
     {data?.dias && <p className="muted">{data.diasInformados}{" "}{traduzir("de")}{" "}{data.dias.length}{" "}{traduzir("dias informados. Total diário informado:")}{" "}{fmtMoney(data.totalInformado)}.</p>}
     {historico && data?.dias && <>

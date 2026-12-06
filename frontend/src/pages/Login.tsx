@@ -18,6 +18,7 @@ export function Login() {
   const [error, setError] = useState<string | null>(() => {
     const resultado = new URLSearchParams(location.search).get("google");
     if (resultado === "cancelado") return "Acesso com Google cancelado. Você pode tentar novamente.";
+    if (resultado === "sessao") return "A sessão do EstoQ não carregou após o retorno do Google. Tente entrar com Google novamente.";
     if (resultado === "erro") return "Não foi possível concluir o acesso com Google. Tente novamente ou entre com e-mail e senha.";
     return null;
   });

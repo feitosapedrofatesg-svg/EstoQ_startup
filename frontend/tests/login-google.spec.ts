@@ -12,6 +12,19 @@ async function pendencia(page: Page, etapa = "CADASTRO") {
   await page.route("**/api/auth/google/pendente", route => route.fulfill({ json: { etapa, nome: "Pessoa Google", email: "pessoa@gmail.com" } }));
 }
 
+test("retorno do Google abre o painel quando a sessão está ativa", async ({ page }) => {
+  await preparar(page);
+  await page.goto("/acesso/google");
+  await expect(page).toHaveURL(/\/dashboard$/);
+});
+
+test("retorno do Google sem sessão exibe o erro na tela de acesso", async ({ page }) => {
+  await publico(page);
+  await page.goto("/acesso/google");
+  await expect(page).toHaveURL(/\/login\?google=sessao$/);
+  await expect(page.getByRole("alert")).toContainText("A sessão do EstoQ não carregou");
+});
+
 test("Google aparece nas duas telas públicas e desligado preserva o formulário local", async ({ page }) => {
   await publico(page);
   for (const tela of ["/login", "/registro"]) {

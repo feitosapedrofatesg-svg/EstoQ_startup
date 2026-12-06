@@ -121,7 +121,8 @@ public class GoogleOAuthConfig {
                 res.sendRedirect(config.getUrlPublica() + "/registro/google");
             } else {
                 auth.abrirSessao(destino.usuario(), req, res);
-                res.sendRedirect(config.getUrlPublica() + "/");
+                log.info("Sessão do EstoQ aberta após retorno do Google.");
+                res.sendRedirect(config.getUrlPublica() + "/acesso/google");
             }
         } catch (RuntimeException e) {
             limpar(req, res);

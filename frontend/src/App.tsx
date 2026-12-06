@@ -90,6 +90,10 @@ function AppRoutes() {
   if (location.pathname === "/privacidade") return <Privacidade />;
   if (location.pathname === "/confirmar-email") return <ConfirmarEmail />;
   if (location.pathname === "/verificar-email") return <VerificarEmail />;
+  if (location.pathname === "/acesso/google") {
+    if (!ready) return <Splash />;
+    return <Navigate to={user ? "/dashboard" : "/login?google=sessao"} replace />;
+  }
   const publica = ["/", "/login", "/registro", "/registro/google"].includes(location.pathname);
   if (!ready && !publica) return <Splash />;
 

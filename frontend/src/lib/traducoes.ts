@@ -123,6 +123,10 @@ export const traducoes: Record<string, [string,string]> = {
     "Sign in with Google",
     "Acceso con Google"
   ],
+  "A sessão do EstoQ não carregou após o retorno do Google. Tente entrar com Google novamente.": [
+    "Your EstoQ session did not load after returning from Google. Try signing in with Google again.",
+    "La sesión de EstoQ no se cargó al volver de Google. Intenta acceder con Google de nuevo."
+  ],
   "Adicione os perfis que vão operar o sistema: Administrador, Operacional e Nutricionista.": [
     "Add the profiles that will use the system: Administrator, Operational and Nutritionist.",
     "Añada los perfiles que usarán el sistema: Administrador, Operacional y Nutricionista."

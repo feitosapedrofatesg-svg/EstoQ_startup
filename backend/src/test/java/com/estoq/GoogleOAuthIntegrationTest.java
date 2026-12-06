@@ -96,7 +96,7 @@ class GoogleOAuthIntegrationTest {
         var usuario = google.cadastrar(new GoogleIdentidade(sub, sub + "@gmail.com", "Pessoa", true), new GoogleCadastroDTO("Cozinha Google", "Pessoa", true, true, com.estoq.business.registro.DocumentosService.TERMOS, com.estoq.business.registro.DocumentosService.PRIVACIDADE));
         var inicio = iniciar();
         var idAnterior = inicio.sessao().getId();
-        responder(inicio, PROVEDOR.claims(sub, usuario.getEmail(), inicio.parametros().get("nonce")), "/");
+        responder(inicio, PROVEDOR.claims(sub, usuario.getEmail(), inicio.parametros().get("nonce")), "/acesso/google");
         assertNotEquals(idAnterior, inicio.sessao().getId());
         var contexto = (SecurityContext) inicio.sessao().getAttribute("SPRING_SECURITY_CONTEXT");
         assertInstanceOf(UsuarioPrincipal.class, contexto.getAuthentication().getPrincipal());

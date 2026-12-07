@@ -647,6 +647,10 @@ export const traducoes: Record<string, [string,string]> = {
     "Confirm stock withdrawal",
     "Confirmar baja del inventario"
   ],
+  "Confirmar saída": [
+    "Confirm sign out",
+    "Confirmar cierre de sesión"
+  ],
   "Confirmar senha": [
     "Confirm password",
     "Confirmar contraseña"
@@ -906,6 +910,10 @@ export const traducoes: Record<string, [string,string]> = {
   "Descrição (opcional)": [
     "Description (optional)",
     "Descripción (opcional)"
+  ],
+  "Deseja encerrar a sessão?": [
+    "Do you want to sign out?",
+    "¿Desea cerrar la sesión?"
   ],
   "Desperdiçar {0}": [
     "Discard {0}",

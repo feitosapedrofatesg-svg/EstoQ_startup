@@ -12,7 +12,7 @@ import { fmtDateTime, diasAtrasISO, hojeISO } from "../lib/format";
 import { useToast } from "../store/toast";
 import { prefetchar, useFetch, updateCache } from "../lib/hooks";
 import { assinarFalhasCache, possuiFalhasCache, tentarNovamenteCache } from "../lib/cache";
-import { Button } from "./UI";
+import { Button, Confirm } from "./UI";
 import { iniciarSincronizacao } from "../lib/sincronizacao";
 
 interface NavItem {
@@ -193,6 +193,7 @@ function AlertBell() {
 
 export function Layout({ children }: { children: ReactNode }) {
   const { user, logout, isAdmin, isCozinha } = useAuth();
+  const [saida, setSaida] = useState<"fechada" | "confirmando" | "saindo">("fechada");
   const [navOpen, setNavOpen] = useState(false);
   const [compacto, setCompacto] = useState(() => window.matchMedia("(max-width: 1280px)").matches);
   const [menuRecolhido, setMenuRecolhido] = useState(() => {
@@ -216,7 +217,7 @@ export function Layout({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
-    if (!compacto || !navOpen) return;
+    if (!compacto || !navOpen || saida !== "fechada") return;
     const fechar = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         setNavOpen(false);
@@ -225,7 +226,7 @@ export function Layout({ children }: { children: ReactNode }) {
     };
     document.addEventListener("keydown", fechar);
     return () => document.removeEventListener("keydown", fechar);
-  }, [compacto, navOpen]);
+  }, [compacto, navOpen, saida]);
 
   const alternarMenu = () => {
     if (compacto) { setNavOpen(aberto => !aberto); return; }
@@ -322,7 +323,7 @@ export function Layout({ children }: { children: ReactNode }) {
               <RoleLabel perfil={perfil} />
             </div>
           </div>
-          <button className="sidebar__logout btn--raised" onClick={() => void logout()} aria-label={traduzir("Sair da conta")}>
+          <button type="button" className="sidebar__logout btn--raised" onClick={() => setSaida("confirmando")} aria-label={traduzir("Sair da conta")}>
             <Icon name="logout" size={18} />
           </button>
         </div>
@@ -352,6 +353,22 @@ export function Layout({ children }: { children: ReactNode }) {
           </div>
         </main>
       </div>
+      <Confirm
+        open={saida !== "fechada"}
+        title={traduzir("Sair da conta")}
+        message={traduzir("Deseja encerrar a sessão?")}
+        confirmLabel={traduzir("Confirmar saída")}
+        cancelLabel={traduzir("Cancelar")}
+        loading={saida === "saindo"}
+        onClose={() => {
+          if (saida === "confirmando") setSaida("fechada");
+        }}
+        onConfirm={() => {
+          if (saida !== "confirmando") return;
+          setSaida("saindo");
+          void logout();
+        }}
+      />
     </div>
   );
 }

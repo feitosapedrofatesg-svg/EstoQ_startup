@@ -74,6 +74,7 @@ export async function abrirMenu(page: Page) {
 export async function entrarNaLojaB(page: Page) {
   await abrirMenu(page);
   await page.getByRole("button", { name: "Sair da conta" }).click();
+  await page.getByRole("button", { name: "Confirmar saída", exact: true }).click();
   await expect(page).toHaveURL(/login/);
   await page.locator("#login-email").fill("b@teste.com");
   await page.locator("#login-senha").fill("Teste@12345");

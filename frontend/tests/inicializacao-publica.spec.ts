@@ -79,7 +79,14 @@ for (const status of [200, 401]) test(`bootstrap atrasado ${status} não apaga l
   await page.getByRole("link", { name: "Estoque", exact: true }).click();
   await expect(page.getByText("Ingrediente do restaurante B", { exact: true })).toBeVisible();
   await abrirMenu(page);
-  await page.getByRole("button", { name: "Sair da conta" }).click();
+  const sair = page.getByRole("button", { name: "Sair da conta" });
+  const confirmacao = page.getByRole("dialog", { name: "Sair da conta" });
+  await sair.click();
+  await confirmacao.getByRole("button", { name: "Cancelar", exact: true }).click();
+  await expect(confirmacao).toHaveCount(0);
+  await expect(page).toHaveURL(/\/estoque$/);
+  await sair.click();
+  await confirmacao.getByRole("button", { name: "Confirmar saída", exact: true }).click();
   await expect(page).toHaveURL(/\/login$/);
 });
 

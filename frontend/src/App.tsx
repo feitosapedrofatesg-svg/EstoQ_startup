@@ -27,6 +27,7 @@ import { Catalogo } from "./pages/Catalogo";
 import { Relatorios } from "./pages/Relatorios";
 import { Backup } from "./pages/Backup";
 import { Usuarios } from "./pages/Usuarios";
+import { Ajuda } from "./pages/Ajuda";
 import type { ReactNode } from "react";
 
 function Splash() {
@@ -117,6 +118,8 @@ function AppRoutes() {
         <Routes>
           <Route path="/plataforma" element={<Plataforma />} />
           <Route path="/backup" element={<Backup />} />
+          <Route path="/ajuda" element={<Ajuda />} />
+          <Route path="/ajuda/:slug" element={<Ajuda />} />
           <Route path="*" element={<Navigate to="/plataforma" replace />} />
         </Routes>
       </Layout>
@@ -196,6 +199,8 @@ function AppRoutes() {
             </Guarded>
           }
         />
+        <Route path="/ajuda" element={<Ajuda />} />
+        <Route path="/ajuda/:slug" element={<Ajuda />} />
         <Route
           path="/backup"
           element={

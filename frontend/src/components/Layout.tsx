@@ -341,6 +341,9 @@ export function Layout({ children }: { children: ReactNode }) {
             </p>
           )}
           {showBell && <AlertBell />}
+          <Link to="/ajuda" className="btn btn--ghost topbar__help" aria-label={traduzir("Ajuda")} title={traduzir("Ajuda")}>
+            <Icon name="help" size={20} />
+          </Link>
           <Configuracoes />
         </header>
         <main className="main__content">

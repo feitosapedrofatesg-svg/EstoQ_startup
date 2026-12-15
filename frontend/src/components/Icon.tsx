@@ -89,6 +89,13 @@ const PATHS: Record<string, ReactElement> = {
       <path d="M12 8h.01" />
     </>
   ),
+  help: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M9.6 9a2.5 2.5 0 1 1 4 2c-.9.7-1.6 1.2-1.6 2.3" />
+      <path d="M12 17h.01" />
+    </>
+  ),
   check: <path d="m5 12.5 4.5 4.5L19 7.5" />,
   x: (
     <>

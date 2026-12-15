@@ -24,7 +24,7 @@ for (const largura of [320, 1440]) {
     await page.goto("/");
     await expect(page.getByRole("heading", { level: 1 })).toContainText("Menos desperdício");
     await page.getByLabel("Faturamento mensal").fill("200000");
-    await expect(page.getByText("R$ 2.000")).toBeVisible();
+    await expect(page.locator(".simulador__kpi--ponto strong")).toHaveText("R$ 2.000,00");
     await page.getByRole("main").getByRole("link", { name: "Entrar", exact: true }).first().click();
     await expect(page.locator("#login-email")).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);

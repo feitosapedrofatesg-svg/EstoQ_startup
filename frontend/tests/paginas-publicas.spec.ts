@@ -9,8 +9,12 @@ for (const largura of [320, 1440]) {
     await page.setViewportSize({ width: largura, height: 900 });
     await page.goto("/");
     await expect(page.getByRole("heading", { level: 1 })).toContainText("Menos desperdício");
-    await expect(page.getByRole("img", { name: /Painel do EstoQ/ })).toBeVisible();
+    await expect(page.getByRole("img", { name: /Catálogo do EstoQ/ })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Relatórios e CMV" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Veja o CMV funcionando" })).toBeVisible();
+    await expect(page.locator(".jornada__item")).toHaveCount(6);
+    await expect(page.locator(".relatorio-card")).toHaveCount(8);
+    await expect(page.locator(".duvida")).toHaveCount(7);
     await expect(page.getByText("reduz equivale a aproximadamente 1% do faturamento do mês.", { exact: false })).toBeVisible();
     await expect(page.locator('a[href^="mailto:"]')).toHaveCount(0);
     await expect(page.getByRole("contentinfo").getByRole("link")).toHaveCount(1);
@@ -29,17 +33,20 @@ for (const largura of [320, 1440]) {
     await expect(page.locator(".carrossel__pista[data-ativo] img")).toHaveAttribute("src", "/print/catalogo.jpg");
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     await page.screenshot({ path: `/tmp/estoq-home-${largura}.png`, fullPage: true, animations: "disabled" });
-    // linha do razão abre e fecha (âncora: o carrossel também nomeia um ponto "Balanço físico")
-    const linha = page.getByRole("button", { name: /^Balanço físico/ });
-    await expect(linha).toHaveAttribute("aria-expanded", "false");
-    await linha.click();
-    await expect(linha).toHaveAttribute("aria-expanded", "true");
-    await expect(page.getByText("Contagem por produto comparada")).toBeVisible();
-    await linha.click();
-    await expect(linha).toHaveAttribute("aria-expanded", "false");
-    // calculadora de CMV: faturamento × 1%
+    // a jornada e as dúvidas explicam a operação sem depender da central interna
+    await expect(page.locator(".jornada__item").first()).toContainText("A mercadoria chega");
+    const duvida = page.getByText("O EstoQ é um PDV?", { exact: true });
+    await duvida.click();
+    await expect(page.getByText("Não. Ele controla estoque, consumo, desperdício e CMV.", { exact: false })).toBeVisible();
+    // simulador de CMV: consumo + desperdício, faturamento e meta
+    await expect(page.locator(".simulador__valor")).toHaveText(/25\.800,00/);
     await page.getByLabel("Faturamento mensal").fill("200000");
-    await expect(page.getByText("R$ 2.000")).toBeVisible();
+    await expect(page.locator(".simulador__kpi--ponto strong")).toHaveText("R$ 2.000,00");
+    await page.getByLabel("Consumo no período").fill("30000");
+    await expect(page.locator(".simulador__valor")).toHaveText(/31\.800,00/);
+    await expect(page.getByText("Dentro da meta", { exact: true })).toBeVisible();
+    await page.getByLabel("Faturamento mensal").fill("50000");
+    await expect(page.getByText("Acima da meta", { exact: true })).toBeVisible();
     await page.getByRole("main").getByRole("link", { name: "Entrar", exact: true }).first().click();
     await expect(page).toHaveURL(/\/login$/);
   });

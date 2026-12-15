@@ -1,7 +1,8 @@
 import { useSyncExternalStore } from "react";
 import { traducoes } from "./traducoes";
 import { extras } from "./traducoesExtras";
-Object.assign(traducoes,extras);
+import { home } from "./traducoesHome";
+Object.assign(traducoes,extras,home);
 const modelos=Object.keys(traducoes).filter(chave=>/\{\d+\}/.test(chave)).map(chave=>{
  const partes=chave.split(/(\{\d+\})/);
  const indices:string[]=[];

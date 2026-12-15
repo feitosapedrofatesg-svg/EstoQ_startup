@@ -1,20 +1,5 @@
 /* Central de ajuda: leitura confortável, busca evidente e alvos de toque. */
 
-.topbar__help {
-  flex: none;
-  width: 42px;
-  min-height: 42px;
-  padding: 0;
-  border-radius: 10px;
-}
-
-@media (any-pointer: coarse) {
-  .topbar__help {
-    width: 44px;
-    min-height: 44px;
-  }
-}
-
 .ajuda-idioma {
   display: flex;
   align-items: flex-start;

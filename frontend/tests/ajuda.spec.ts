@@ -32,6 +32,12 @@ test("artigos respeitam o perfil e o link de ajuda fica no topo", async ({ page 
   await page.goto("/estoque");
 
   await expect(page.locator(".topbar").getByRole("link", { name: "Ajuda", exact: true })).toBeVisible();
+  const ajudaTopo = page.locator(".topbar").getByRole("link", { name: "Ajuda", exact: true });
+  const configTopo = page.locator(".topbar").getByRole("button", { name: "Configurações", exact: true });
+  await expect(ajudaTopo).toHaveClass(/btn--raised/);
+  const [caixaAjuda, caixaConfig] = await Promise.all([ajudaTopo.boundingBox(), configTopo.boundingBox()]);
+  expect(caixaAjuda!.width).toBe(caixaConfig!.width);
+  expect(caixaAjuda!.height).toBe(caixaConfig!.height);
   await page.getByRole("link", { name: "Ajuda", exact: true }).click();
   await expect(page.locator(".ajuda-card")).toHaveCount(8);
 

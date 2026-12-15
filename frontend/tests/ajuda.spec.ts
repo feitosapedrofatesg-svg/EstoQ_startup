@@ -10,7 +10,8 @@ for (const largura of [320, 1440]) {
     await page.getByRole("link", { name: "Ajuda", exact: true }).click();
     await expect(page).toHaveURL(/\/ajuda$/);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Central de ajuda");
-    await expect(page.locator(".ajuda-card")).toHaveCount(11);
+    await expect(page.locator(".ajuda-card")).toHaveCount(13);
+    await expect(page.getByRole("heading", { name: "Relatórios que viram decisão" })).toBeVisible();
 
     await page.getByLabel("Buscar na ajuda").fill("nota fiscal");
     await expect(page.getByText("Importar nota fiscal", { exact: true })).toBeVisible();
@@ -48,6 +49,7 @@ test("artigos respeitam o perfil e o link de ajuda fica no topo", async ({ page 
   }
   await page.getByRole("link", { name: "Ajuda", exact: true }).click();
   await expect(page.locator(".ajuda-card")).toHaveCount(8);
+  await expect(page.getByRole("heading", { name: "Relatórios que viram decisão" })).toHaveCount(0);
 
   await page.goto("/ajuda/consumo");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Registrar consumo");
@@ -64,6 +66,55 @@ test("plataforma vê o roteiro dela na central de ajuda", async ({ page }) => {
 
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Central de ajuda");
   await expect(page.locator(".ajuda-card")).toHaveCount(5);
+  await expect(page.getByRole("heading", { name: "Relatórios que viram decisão" })).toHaveCount(0);
   await expect(page.getByText("Painel da plataforma", { exact: true })).toBeVisible();
   await expect(page.getByText("Registrar consumo", { exact: true })).toHaveCount(0);
+});
+
+test("relatórios têm guia, rotina de análise e prints próprios", async ({ page }) => {
+  await preparar(page);
+  await page.goto("/ajuda");
+
+  await page.getByRole("link", { name: "Ver guia dos relatórios", exact: true }).click();
+  await expect(page).toHaveURL(/\/ajuda\/guia-dos-relatorios$/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Guia dos relatórios");
+  await expect(page.locator(".ajuda-passo")).toHaveCount(9);
+  await expect(page.locator(".ajuda-figura img")).toHaveAttribute("src", "/ajuda/relatorios-blocos.jpg");
+  await expect(page.getByText("Reposição sugerida", { exact: true })).toBeVisible();
+
+  await page.goto("/ajuda/rotina-de-relatorios");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Transformar relatórios em decisão");
+  await expect(page.locator(".ajuda-passo")).toHaveCount(8);
+  await expect(page.locator(".ajuda-figura img")).toHaveAttribute("src", "/ajuda/relatorios-exportar.jpg");
+
+  await page.goto("/ajuda/relatorios-cmv");
+  await expect(page.locator(".ajuda-passo")).toHaveCount(9);
+  await expect(page.locator(".ajuda-figura img")).toHaveAttribute("src", "/ajuda/relatorios-cmv.jpg");
+  await expect(page.getByText("O maior benefício do EstoQ", { exact: true })).toHaveCount(0);
+
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+});
+
+test("central reúne termos, privacidade e suporte", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await preparar(page);
+  await page.goto("/ajuda");
+
+  await expect(page.getByRole("link", { name: "Termos de Uso", exact: true })).toHaveAttribute("href", "/termos");
+  await expect(page.getByRole("link", { name: "Política de Privacidade", exact: true })).toHaveAttribute("href", "/privacidade");
+  await expect(
+    page.getByText("Documentos disponíveis em português (Brasil). A consulta não solicita novo aceite.")
+  ).toBeVisible();
+  await expect(page.getByText("estoq.sistema@gmail.com", { exact: true })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Abrir e-mail", exact: true })).toHaveAttribute(
+    "href", "mailto:estoq.sistema@gmail.com"
+  );
+
+  await page.getByRole("button", { name: "Copiar e-mail", exact: true }).click();
+  await expect(page.getByRole("button", { name: "E-mail copiado", exact: true })).toBeVisible();
+  await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe("estoq.sistema@gmail.com");
+
+  await page.goto("/ajuda/estoque-catalogo");
+  await expect(page.getByRole("link", { name: "Termos de Uso", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Copiar e-mail", exact: true })).toBeVisible();
 });

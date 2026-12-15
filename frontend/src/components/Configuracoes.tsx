@@ -5,7 +5,7 @@ import { usePreferencias, type Tema } from "../store/preferencias";
 import type { Idioma } from "../lib/i18n";
 import { t } from "../lib/i18n";
 export function Configuracoes() {
- const [aberto,setAberto]=useState(false);const [copiado,setCopiado]=useState(false);const [erroCopia,setErroCopia]=useState("");const [salvando,setSalvando]=useState(false);
+ const [aberto,setAberto]=useState(false);const [salvando,setSalvando]=useState(false);
  const {preferencias:p,salvar,erro}=usePreferencias();
  const mudar=async(valor:Partial<typeof p>)=>{setSalvando(true);try{await salvar({...p,...valor});}finally{setSalvando(false);}};
  return <><Button variant="ghost" className="topbar__action" icon="settings" aria-label={traduzir("Configurações")} title={traduzir("Configurações")} onClick={()=>setAberto(true)} />
@@ -20,10 +20,5 @@ export function Configuracoes() {
    <Button variant="ghost" disabled={salvando} onClick={()=>void mudar({fonte:100})}>{" "}{traduzir("Restaurar padrão")}{" "}</Button>
   </fieldset>
   <Field label={traduzir("Idioma")} htmlFor="config-idioma"><Select id="config-idioma" disabled={salvando} value={p.idioma} onChange={e=>void mudar({idioma:e.target.value as Idioma})}><option value="pt-BR">{" "}{traduzir("Português (Brasil)")}{" "}</option><option value="es">{" "}{traduzir("Español")}{" "}</option><option value="en">{" "}{traduzir("English")}{" "}</option></Select></Field>
-  <p><a href="/termos" target="_blank" rel="noreferrer">{t("Termos de Uso")}</a> · <a href="/privacidade" target="_blank" rel="noreferrer">{t("Política de Privacidade")}</a></p>
-  <p className="muted">{" "}{traduzir("Documentos disponíveis em português (Brasil). A consulta não solicita novo aceite.")}{" "}</p>
-  <h3>{t("Suporte")}</h3><p>{" "}{traduzir("estoq.sistema@gmail.com")}{" "}</p>
-  <div className="form-actions"><Button variant="outline" onClick={()=>void navigator.clipboard.writeText("estoq.sistema@gmail.com").then(()=>{setCopiado(true);setErroCopia("");}).catch(()=>setErroCopia(t("Não foi possível copiar. Selecione o endereço e copie manualmente.")))}>{copiado?t("E-mail copiado"):t("Copiar e-mail")}</Button><a className="btn btn--outline btn--raised" href="mailto:estoq.sistema@gmail.com">{t("Abrir e-mail")}</a></div>
-  {erroCopia&&<p role="alert">{erroCopia}</p>}
  </Modal></>;
 }

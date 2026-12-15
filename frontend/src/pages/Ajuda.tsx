@@ -1,7 +1,7 @@
 import { traduzir, useIdiomaAtual } from "../lib/i18n";
 import { useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { PageHeader, Card, EmptyState, LinkButton } from "../components/UI";
+import { PageHeader, Card, EmptyState, LinkButton, Button } from "../components/UI";
 import { Icon, type IconName } from "../components/Icon";
 import { useAuth } from "../store/auth";
 import {
@@ -71,6 +71,55 @@ function CartaoArtigo({ artigo }: { artigo: ArtigoAjuda }) {
         <Icon name="chevron-right" size={18} />
       </span>
     </Link>
+  );
+}
+
+function ContatoSuporte() {
+  const [copiado, setCopiado] = useState(false);
+  const [erroCopia, setErroCopia] = useState("");
+
+  const copiarEmail = () => {
+    void navigator.clipboard
+      .writeText("estoq.sistema@gmail.com")
+      .then(() => {
+        setCopiado(true);
+        setErroCopia("");
+      })
+      .catch(() =>
+        setErroCopia(traduzir("Não foi possível copiar. Selecione o endereço e copie manualmente."))
+      );
+  };
+
+  return (
+    <>
+      <section className="ajuda-suporte" aria-labelledby="ajuda-suporte-titulo">
+        <div>
+          <strong id="ajuda-suporte-titulo">{traduzir("Ainda precisa de ajuda?")}</strong>
+          <p>{traduzir("Fale com o suporte do EstoQ e informe a tela, o horário e o que você tentou fazer.")}</p>
+          <p className="ajuda-suporte__email">{traduzir("estoq.sistema@gmail.com")}</p>
+          {erroCopia && <p className="ajuda-suporte__erro" role="alert">{traduzir(erroCopia)}</p>}
+        </div>
+        <div className="ajuda-suporte__acoes">
+          <Button variant="outline" onClick={copiarEmail}>
+            {copiado ? traduzir("E-mail copiado") : traduzir("Copiar e-mail")}
+          </Button>
+          <a className="btn btn--accent btn--raised" href="mailto:estoq.sistema@gmail.com">
+            {traduzir("Abrir e-mail")}
+          </a>
+        </div>
+      </section>
+      <section className="ajuda-documentos" aria-labelledby="ajuda-documentos-titulo">
+        <div>
+          <strong id="ajuda-documentos-titulo">{traduzir("Documentos")}</strong>
+          <p className="muted">{traduzir("Documentos disponíveis em português (Brasil). A consulta não solicita novo aceite.")}</p>
+        </div>
+        <p className="ajuda-documentos__links">
+          <a href="/termos" target="_blank" rel="noreferrer">{traduzir("Termos de Uso")}</a>
+          <span aria-hidden="true">·</span>
+          <a href="/privacidade" target="_blank" rel="noreferrer">{traduzir("Política de Privacidade")}</a>
+        </p>
+      </section>
+    </>
   );
 }
 
@@ -187,13 +236,7 @@ function Artigo({ artigo }: { artigo: ArtigoAjuda }) {
         </section>
       )}
 
-      <div className="ajuda-suporte">
-        <div>
-          <strong>{traduzir("Ainda precisa de ajuda?")}</strong>
-          <p>{traduzir("Fale com o suporte do EstoQ e informe a tela, o horário e o que você tentou fazer.")}</p>
-        </div>
-        <a className="btn btn--outline btn--raised" href="mailto:estoq.sistema@gmail.com">estoq.sistema@gmail.com</a>
-      </div>
+      <ContatoSuporte />
     </article>
   );
 }
@@ -206,6 +249,7 @@ export function Ajuda() {
   const [categoria, setCategoria] = useState<"todas" | IdCategoria>("todas");
 
   const disponiveis = useMemo(() => artigosDoPerfil(user?.perfil), [user?.perfil]);
+  const temAnalise = disponiveis.some((item) => item.categoria === "analise");
   const artigo = artigoPorSlug(slug);
 
   const filtrados = useMemo(() => {
@@ -247,6 +291,29 @@ export function Ajuda() {
           <Icon name="info" size={18} />
           <span>{traduzir("Os artigos da ajuda estão disponíveis em português (Brasil).")}</span>
         </div>
+      )}
+
+      {temAnalise && (
+        <section className="ajuda-destaque" aria-labelledby="ajuda-destaque-titulo">
+          <div>
+            <span className="ajuda-destaque__selo">
+              <Icon name="chart" size={15} />
+              {traduzir("O maior benefício do EstoQ")}
+            </span>
+            <h2 id="ajuda-destaque-titulo">{traduzir("Relatórios que viram decisão")}</h2>
+            <p>
+              {traduzir("CMV, faturamento, consumo, desperdício e reposição no mesmo lugar. Entenda cada bloco e monte sua rotina de análise.")}
+            </p>
+          </div>
+          <div className="ajuda-destaque__acoes">
+            <LinkButton to="/ajuda/guia-dos-relatorios" icon="chart">
+              {traduzir("Ver guia dos relatórios")}
+            </LinkButton>
+            <LinkButton to="/relatorios" variant="outline" icon="chevron-right">
+              {traduzir("Abrir Relatórios e CMV")}
+            </LinkButton>
+          </div>
+        </section>
       )}
 
       <section className="ajuda-painel" aria-label={traduzir("Buscar e filtrar a ajuda")}>
@@ -327,13 +394,7 @@ export function Ajuda() {
         />
       )}
 
-      <div className="ajuda-suporte">
-        <div>
-          <strong>{traduzir("Não encontrou o que precisava?")}</strong>
-          <p>{traduzir("Fale com o suporte e conte o que aconteceu. Se possível, envie uma captura da tela.")}</p>
-        </div>
-        <a className="btn btn--outline btn--raised" href="mailto:estoq.sistema@gmail.com">estoq.sistema@gmail.com</a>
-      </div>
+      <ContatoSuporte />
     </>
   );
 }

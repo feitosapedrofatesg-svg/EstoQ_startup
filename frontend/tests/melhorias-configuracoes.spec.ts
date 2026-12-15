@@ -16,16 +16,16 @@ for (const perfil of ["ADMIN","COZINHA","OPERACIONAL","NUTRICIONISTA","PLATAFORM
     const modal=page.getByRole("dialog");
     await expect(modal.getByLabel("Tema",{exact:true})).toBeVisible();
     await expect(modal.getByLabel("Idioma",{exact:true})).toBeVisible();
-    await expect(modal.locator('a[href="mailto:estoq.sistema@gmail.com"]')).toBeVisible();
-    await expect(modal.locator('a[href="/termos"]')).toBeVisible();
-    await expect(modal.locator('a[href="/privacidade"]')).toBeVisible();
+    await expect(modal.locator('a[href^="mailto:"]')).toHaveCount(0);
+    await expect(modal.locator('a[href="/termos"]')).toHaveCount(0);
+    await expect(modal.locator('a[href="/privacidade"]')).toHaveCount(0);
     await page.keyboard.press("Escape");
     await expect(modal).toHaveCount(0);
     await expect(botao).toBeFocused();
   });
 }
 
-for(const largura of [375,768,1440])test(`temas, fontes e idiomas sem perda de formulário em ${largura}px`,async({page,context},testInfo)=>{
+for(const largura of [375,768,1440])test(`temas, fontes e idiomas sem perda de formulário em ${largura}px`,async({page},testInfo)=>{
   await page.setViewportSize({width:largura,height:900});
   await preparar(page,"ADMIN");
   let preferencias={tema:"claro",fonte:100,idioma:"pt-BR"};
@@ -33,7 +33,6 @@ for(const largura of [375,768,1440])test(`temas, fontes e idiomas sem perda de f
     if(route.request().method()==="PUT")preferencias=route.request().postDataJSON();
     await route.fulfill({json:preferencias});
   });
-  await context.grantPermissions(["clipboard-read","clipboard-write"]);
   await page.goto("/estoque");
   await expect(page.locator("html")).toHaveAttribute("data-tema","claro");
   const busca=page.locator('input[type="search"]').first();
@@ -49,9 +48,6 @@ for(const largura of [375,768,1440])test(`temas, fontes e idiomas sem perda de f
   await expect(modal.getByRole("button",{name:"Aumentar fonte",exact:true})).toBeDisabled();
   await modal.getByLabel("Idioma",{exact:true}).selectOption("en");
   await expect(modal.getByRole("heading",{name:"Settings",exact:true})).toBeVisible();
-  await expect(modal).toContainText("Support");
-  await modal.getByRole("button",{name:"Copy email",exact:true}).click();
-  await expect.poll(()=>page.evaluate(()=>navigator.clipboard.readText())).toBe("estoq.sistema@gmail.com");
   await page.keyboard.press("Tab");
   expect(await modal.evaluate(el=>el.contains(document.activeElement))).toBeTruthy();
   await modal.screenshot({path:testInfo.outputPath(`configuracoes-${largura}.png`)});

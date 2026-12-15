@@ -226,8 +226,8 @@ export const ARTIGOS: ArtigoAjuda[] = [
     perfis: ["ADMIN", "COZINHA", "OPERACIONAL"],
     imagem: {
       src: "/print/balanco.jpg",
-      alt: "Tela de Balanço físico do EstoQ com agendamento e lista de contagens.",
-      legenda: "O balanço pode ser agendado e mostra o que já foi contado.",
+      alt: "Balanço físico do EstoQ com contagem em andamento e comparação entre sistema e físico.",
+      legenda: "A contagem mostra o saldo do sistema, o físico e a diferença de cada item.",
     },
     palavrasChave: ["balanço", "contagem", "inventário", "divergência", "ajuste", "físico", "sistema"],
     passos: [
@@ -378,8 +378,8 @@ export const ARTIGOS: ArtigoAjuda[] = [
     palavrasChave: ["problema", "erro", "senha", "login", "sessão", "saldo", "impressão", "suporte", "lento"],
     imagem: {
       src: "/print/alertas.jpg",
-      alt: "Central de alertas do EstoQ com avisos de balanço pendente e estoque baixo.",
-      legenda: "A central de alertas no topo avisa sobre vencimentos, estoque e balanço.",
+      alt: "Central de alertas do EstoQ com avisos de estoque baixo e lote vencido.",
+      legenda: "A central de alertas no topo reúne vencimentos, estoque baixo e pendências.",
     },
     passos: [
       { titulo: "Não consigo entrar", texto: "Confira e-mail e senha. Se a conta foi desativada, peça ao Administrador do restaurante para reativar. Se a senha foi esquecida, o Administrador redefine em Usuários." },

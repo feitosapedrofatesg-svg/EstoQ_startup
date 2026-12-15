@@ -359,6 +359,33 @@ a:hover {
   background: var(--surface-subtle);
 }
 
+/* Ações do topo (sino, ajuda e configurações) com a mesma superfície e medida. */
+.topbar .topbar__action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink-2);
+  box-shadow: 0 3px 0 var(--shadow-accent);
+}
+
+.topbar .topbar__action:hover {
+  background: var(--surface-subtle);
+  color: var(--ink-2);
+}
+
+.topbar .topbar__action svg {
+  width: 20px;
+  height: 20px;
+}
+
 .bell__badge {
   border-radius: 999px;
   background: var(--orange);

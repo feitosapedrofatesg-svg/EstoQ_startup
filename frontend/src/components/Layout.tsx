@@ -152,7 +152,7 @@ function AlertBell() {
   return (
     <div className="bell" ref={boxRef}>
       <button
-        className="bell__btn btn--raised"
+        className="bell__btn btn--raised topbar__action"
         onClick={openPanel}
         aria-label={traduzir("Alertas{0}",{0:count ? `, ${count} novos` : ""})}
         aria-expanded={open}
@@ -341,7 +341,7 @@ export function Layout({ children }: { children: ReactNode }) {
             </p>
           )}
           {showBell && <AlertBell />}
-          <Link to="/ajuda" className="btn btn--ghost btn--md btn--raised" aria-label={traduzir("Ajuda")} title={traduzir("Ajuda")}>
+          <Link to="/ajuda" className="btn btn--ghost btn--md btn--raised topbar__action" aria-label={traduzir("Ajuda")} title={traduzir("Ajuda")}>
             <Icon name="help" size={17} />
           </Link>
           <Configuracoes />

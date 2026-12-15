@@ -8,7 +8,7 @@ export function Configuracoes() {
  const [aberto,setAberto]=useState(false);const [copiado,setCopiado]=useState(false);const [erroCopia,setErroCopia]=useState("");const [salvando,setSalvando]=useState(false);
  const {preferencias:p,salvar,erro}=usePreferencias();
  const mudar=async(valor:Partial<typeof p>)=>{setSalvando(true);try{await salvar({...p,...valor});}finally{setSalvando(false);}};
- return <><Button variant="ghost" icon="settings" aria-label={traduzir("Configurações")} title={traduzir("Configurações")} onClick={()=>setAberto(true)} />
+ return <><Button variant="ghost" className="topbar__action" icon="settings" aria-label={traduzir("Configurações")} title={traduzir("Configurações")} onClick={()=>setAberto(true)} />
  <Modal open={aberto} title={traduzir("Configurações")} onClose={()=>setAberto(false)} footer={<Button onClick={()=>setAberto(false)}>{" "}{traduzir("Fechar")}{" "}</Button>}>
   {erro&&<AlertBanner tone="bad">{traduzir(erro)}</AlertBanner>}
   <Field label={traduzir("Tema")} htmlFor="config-tema"><Select id="config-tema" disabled={salvando} value={p.tema} onChange={e=>void mudar({tema:e.target.value as Tema})}>

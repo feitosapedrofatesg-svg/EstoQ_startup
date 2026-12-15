@@ -34,10 +34,18 @@ test("artigos respeitam o perfil e o link de ajuda fica no topo", async ({ page 
   await expect(page.locator(".topbar").getByRole("link", { name: "Ajuda", exact: true })).toBeVisible();
   const ajudaTopo = page.locator(".topbar").getByRole("link", { name: "Ajuda", exact: true });
   const configTopo = page.locator(".topbar").getByRole("button", { name: "Configurações", exact: true });
-  await expect(ajudaTopo).toHaveClass(/btn--raised/);
-  const [caixaAjuda, caixaConfig] = await Promise.all([ajudaTopo.boundingBox(), configTopo.boundingBox()]);
-  expect(caixaAjuda!.width).toBe(caixaConfig!.width);
-  expect(caixaAjuda!.height).toBe(caixaConfig!.height);
+  const sinoTopo = page.locator(".topbar").getByRole("button", { name: /Alertas/ });
+  await expect(ajudaTopo).toHaveClass(/topbar__action/);
+  const [caixaAjuda, caixaConfig, caixaSino] = await Promise.all([
+    ajudaTopo.boundingBox(), configTopo.boundingBox(), sinoTopo.boundingBox(),
+  ]);
+  expect(caixaAjuda!.width).toBe(caixaSino!.width);
+  expect(caixaAjuda!.height).toBe(caixaSino!.height);
+  expect(caixaConfig!.width).toBe(caixaSino!.width);
+  expect(caixaConfig!.height).toBe(caixaSino!.height);
+  for (const alvo of [ajudaTopo, configTopo, sinoTopo]) {
+    await expect(alvo).toHaveCSS("background-color", "rgb(255, 255, 255)");
+  }
   await page.getByRole("link", { name: "Ajuda", exact: true }).click();
   await expect(page.locator(".ajuda-card")).toHaveCount(8);
 

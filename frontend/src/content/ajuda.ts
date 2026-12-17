@@ -13,6 +13,8 @@ export const CATEGORIAS: { id: IdCategoria; rotulo: string; descricao: string }[
 
 export interface PassoAjuda {
   titulo: string;
+  /** Tela, menu e caminho onde a ação acontece. */
+  onde: string;
   texto: string;
 }
 
@@ -50,12 +52,36 @@ export const ARTIGOS: ArtigoAjuda[] = [
     },
     palavrasChave: ["fluxo", "visão geral", "cmv", "estoque", "consumo", "desperdício", "balanço"],
     passos: [
-      { titulo: "A mercadoria chega", texto: "Registre uma entrada manual ou importe a nota fiscal. Quantidade, lote, validade e custo entram no estoque." },
-      { titulo: "O estoque é organizado", texto: "O catálogo define categoria, unidade e estoque mínimo. O saldo de cada produto fica disponível para a equipe." },
-      { titulo: "A cozinha consome", texto: "Cada retirada é registrada em Consumo. O sistema baixa primeiro o lote que vence antes e também controla embalagens abertas." },
-      { titulo: "A perda é separada", texto: "Vencimento, deterioração ou sobra descartada entram em Desperdício, com motivo. Assim a perda não se confunde com o consumo normal." },
-      { titulo: "O físico é conferido", texto: "No Balanço físico, a equipe conta o que existe de verdade. O sistema compara com o saldo e registra os ajustes." },
-      { titulo: "O período é fechado", texto: "Relatórios e CMV usam compras, consumo, desperdício e faturamento para mostrar o custo da operação." },
+      {
+        titulo: "A mercadoria chega",
+        onde: "Menu lateral → Entradas ou Importar nota fiscal; o ADMIN também encontra as duas ações em Movimentações.",
+        texto: "Clique em Registrar entrada, preencha produto, quantidade, lote, validade e valor e confirme. Para compras com nota, abra Importar nota fiscal, envie o arquivo ou as fotos, clique em Ler nota fiscal, confira os itens e clique em Confirmar entrada no estoque. O saldo só sobe depois da confirmação.",
+      },
+      {
+        titulo: "O estoque é organizado",
+        onde: "Menu lateral → Catálogo (abas Produtos e Categorias); saldos em Estoque.",
+        texto: "O ADMIN cadastra e edita itens em Catálogo → Produtos → Novo produto, com categoria, unidade e parâmetros de estoque; as categorias ficam em Catálogo → Categorias → Nova categoria. A equipe acompanha o saldo de cada item em Estoque, usando a busca e os filtros.",
+      },
+      {
+        titulo: "A cozinha consome",
+        onde: "Menu lateral → Consumo (cards Novo consumo e Embalagens abertas).",
+        texto: "Em Novo consumo, busque o produto, informe a quantidade, escolha o lote em Lote e observação se precisar, clique em Registrar consumo de X itens e confirme em Conferir itens do consumo. Para embalagens abertas, use Abrir embalagem no topo ou Consumir no card Embalagens abertas.",
+      },
+      {
+        titulo: "A perda é separada",
+        onde: "Menu lateral → Desperdício (cards Registrar outra perda e Itens para excluir do estoque).",
+        texto: "Em Registrar outra perda, escolha o produto, a quantidade e o motivo e clique em Registrar desperdício. O ADMIN também pode usar Itens para excluir do estoque, filtrar Lotes vencidos ou Todos os lotes com saldo e clicar em Excluir do estoque. O lançamento fica em Histórico geral de desperdício.",
+      },
+      {
+        titulo: "O físico é conferido",
+        onde: "Menu lateral → Balanço físico.",
+        texto: "Clique em Novo balanço, escolha a abrangência (Geral ou Parcial), clique em Criar balanço e depois em Iniciar contagem. Preencha a Contagem física de cada item, clique em OK e, ao final, o ADMIN clica em Confirmar balanço e em Gerar ajustes de estoque.",
+      },
+      {
+        titulo: "O período é fechado",
+        onde: "Menu lateral → Relatórios e CMV; o faturamento também aparece na Visão geral.",
+        texto: "Em Relatórios e CMV, escolha De e Até e clique em Recalcular. No bloco Faturamento por dia, selecione o dia, informe o valor e clique em Salvar faturamento. Depois leia CMV, percentual, Desperdício, Consumo médio e Reposição sugerida; use Exportar relatório para gerar PDF ou planilha.",
+      },
     ],
     dica: "O EstoQ não é um PDV. Vendas não entram automaticamente: o faturamento diário é informado em Relatórios e CMV. O sistema controla a mercadoria, não o caixa.",
     erros: [
@@ -71,10 +97,26 @@ export const ARTIGOS: ArtigoAjuda[] = [
     resumo: "Um roteiro curto para começar sem depender de treinamento longo.",
     palavrasChave: ["começar", "treinamento", "onboarding", "admin", "cozinha", "operacional", "nutricionista"],
     passos: [
-      { titulo: "Administrador", texto: "1. Confira o catálogo e as unidades. 2. Cadastre a equipe em Usuários. 3. Importe uma nota ou registre uma entrada. 4. Acompanhe consumo e desperdício. 5. Agende o balanço. 6. Informe o faturamento e confira o CMV." },
-      { titulo: "Operacional", texto: "1. Consulte o Estoque. 2. Registre entradas e importe notas fiscais. 3. Registre o consumo do dia. 4. Lance perdas em Desperdício. 5. Faça as contagens do Balanço físico." },
-      { titulo: "Cozinha", texto: "1. Consulte o Estoque. 2. Registre o consumo dos preparos. 3. Abra embalagens quando necessário. 4. Lance o desperdício. 5. Participe das contagens do balanço." },
-      { titulo: "Nutricionista", texto: "1. Use a Visão geral para acompanhar o período. 2. Abra Relatórios e CMV. 3. Informe o faturamento diário. 4. Compare consumo médio, desperdício e meta de CMV." },
+      {
+        titulo: "Administrador",
+        onde: "Visão geral, Catálogo, Usuários, Entradas/Importar nota fiscal, Movimentações, Consumo, Desperdício, Balanço físico e Relatórios e CMV.",
+        texto: "1. Em Visão geral, confira alertas e o CMV dos últimos 30 dias. 2. Em Catálogo, cadastre produtos e categorias nas abas Produtos e Categorias. 3. Em Usuários, clique em Novo usuário. 4. Em Movimentações, use Importar nota fiscal ou Registrar entrada. 5. Em Consumo e Desperdício, acompanhe os lançamentos do dia; em Movimentações, filtre o Histórico por tipo, usuário e período. 6. Em Balanço físico, crie a contagem em Novo balanço e defina a frequência em Agendamento do balanço. 7. Em Relatórios e CMV, clique em Recalcular, preencha Faturamento por dia e Salvar faturamento e ajuste a Meta de CMV.",
+      },
+      {
+        titulo: "Operacional",
+        onde: "Estoque, Entradas, Importar nota fiscal, Consumo, Desperdício, Balanço físico e Catálogo (Consulta).",
+        texto: "1. Consulte saldos e lotes em Estoque, clicando no nome do produto. 2. Em Entradas, clique em Registrar entrada; em Importar nota fiscal, envie o documento, clique em Ler nota fiscal e confirme os itens. 3. Em Consumo, informe as quantidades e confirme em Conferir itens do consumo. 4. Em Desperdício, use Registrar outra perda. 5. Em Balanço físico, clique em Iniciar contagem, preencha a Contagem física e clique em OK; a confirmação final é do ADMIN. 6. Em Catálogo, consulte produtos e categorias.",
+      },
+      {
+        titulo: "Cozinha",
+        onde: "Estoque, Consumo, Desperdício, Balanço físico e Catálogo (Consulta).",
+        texto: "1. Em Estoque, busque o produto e abra a janela para ver lotes e validades. 2. Em Consumo, use Novo consumo, informe a quantidade e clique em Registrar consumo de X itens → Confirmar consumo. 3. Em Consumo, abra a embalagem em Abrir embalagem ou use Consumir no card Embalagens abertas. 4. Em Desperdício, registre a perda em Registrar outra perda. 5. Em Balanço físico, entre no balanço em andamento, preencha a Contagem física e clique em OK. 6. Em Catálogo, consulte os itens cadastrados.",
+      },
+      {
+        titulo: "Nutricionista",
+        onde: "Visão geral e Relatórios e CMV.",
+        texto: "1. Em Visão geral, acompanhe indicadores, alertas e o CMV dos últimos 30 dias. 2. Em Relatórios e CMV, escolha De e Até e clique em Recalcular. 3. Em Faturamento por dia, selecione o dia, informe o valor e clique em Salvar faturamento. 4. Leia CMV, percentual, Desperdício, Consumo médio e Reposição sugerida e ajuste a Meta de CMV clicando em Salvar meta. 5. Use Exportar relatório para baixar PDF, planilha ou CSV.",
+      },
     ],
     dica: "O botão ? no topo abre esta ajuda em qualquer tela. Em celular, o menu lateral também leva às mesmas funções.",
     relacionados: ["como-funciona", "usuarios-permissoes", "problemas-comuns"],
@@ -92,11 +134,31 @@ export const ARTIGOS: ArtigoAjuda[] = [
     },
     palavrasChave: ["estoque", "saldo", "mínimo", "lote", "validade", "vencido", "embalagem aberta", "catálogo"],
     passos: [
-      { titulo: "Consulte o saldo", texto: "Em Estoque, cada linha mostra produto, categoria, unidade, saldo, valor e situação. Use a busca e os filtros de categoria, unidade e saldo." },
-      { titulo: "Leia a situação", texto: "Abaixo do mínimo, embalagem aberta, vencido e próximo do vencimento aparecem com destaque. O filtro de situação separa cada grupo." },
-      { titulo: "Confira lote e validade", texto: "Abra o produto para ver os lotes e as validades. O consumo automático usa primeiro o lote válido com vencimento mais próximo." },
-      { titulo: "Cadastre no catálogo", texto: "O Administrador cria produtos em Catálogo: nome, categoria, unidade de medida, estoque mínimo e código de barras. Itens sem classificação podem ser ajustados depois." },
-      { titulo: "Mantenha a unidade correta", texto: "A unidade do catálogo é a base do saldo. Compras em outra unidade são convertidas na entrada, desde que sejam compatíveis (KG/G ou L/ML)." },
+      {
+        titulo: "Consulte o saldo",
+        onde: "Menu lateral → Estoque.",
+        texto: "Abra Estoque e consulte as colunas Produto, Categoria, Unidade, Saldo, Valor em estoque, Mínimo e Situação. Use a busca Buscar produto, o filtro Situação do estoque, as caixas Só abaixo do mínimo e Com embalagem aberta, os filtros de coluna e o botão Atualizar. Os botões Registrar consumo e Registrar desperdício no topo levam direto às telas correspondentes.",
+      },
+      {
+        titulo: "Leia a situação",
+        onde: "Estoque → coluna Situação, filtro Situação do estoque e ordenação da coluna.",
+        texto: "As etiquetas Vencido, Próximo do vencimento, Abaixo do mínimo, Embalagem aberta e Ok aparecem na coluna Situação. Selecione uma opção em Situação do estoque ou use a ordenação da coluna para ver primeiro os itens mais críticos.",
+      },
+      {
+        titulo: "Confira lote e validade",
+        onde: "Estoque → clique no nome do produto (janela do produto) → card Lotes.",
+        texto: "Na janela do produto, confira Saldo físico, Valor em estoque e Faixa ideal. No card Lotes, veja Código, Entrada, Validade, Quantidade, Preço unitário e Situação; clique em Atualizar lotes se necessário. O consumo automático usa primeiro o lote válido com vencimento mais próximo.",
+      },
+      {
+        titulo: "Cadastre no catálogo",
+        onde: "Menu lateral → Catálogo → abas Produtos e Categorias (edição somente para ADMIN).",
+        texto: "Em Catálogo → Produtos, o ADMIN clica em Novo produto, preenche Nome, Unidade de medida, Categoria, Código de barras e os Parâmetros de estoque (mínimo, médio, máximo, consumo manual, tempo de reposição e dias de alerta de validade) e clica em Salvar produto. Para categorias, use a aba Categorias → Nova categoria, informe Nome e Descrição e clique em Salvar.",
+      },
+      {
+        titulo: "Mantenha a unidade correta",
+        onde: "Catálogo → Produtos (cadastro) e Entradas/Importar nota fiscal (conversão na entrada).",
+        texto: "A unidade definida no Catálogo é a base do saldo. Em Entradas, use Como informar a compra (Quantidade direta ou Por embalagem) e Unidade da compra; em Importar nota fiscal, ajuste Unidade no estoque e Unidades por item da nota ou Conteúdo de cada unidade da nota. O sistema converte apenas unidades compatíveis, como KG/G e L/ML.",
+      },
     ],
     dica: "Estoque mínimo é um alerta de reposição, não um bloqueio. O sistema continua permitindo o consumo enquanto houver saldo.",
     erros: [
@@ -119,11 +181,31 @@ export const ARTIGOS: ArtigoAjuda[] = [
     },
     palavrasChave: ["entrada", "compra", "recebimento", "lote", "validade", "custo", "etiqueta"],
     passos: [
-      { titulo: "Abra Entradas", texto: "No menu, entre em Entradas e clique em Registrar entrada. O mesmo formulário aparece em Movimentações para o Administrador." },
-      { titulo: "Escolha o produto", texto: "Busque pelo nome. A quantidade é informada na unidade do catálogo ou por embalagem, quando a compra vem em fardos e caixas." },
-      { titulo: "Informe lote e validade", texto: "O lote do fabricante é o número impresso na embalagem. A validade alimenta os alertas de vencimento e a ordem de consumo." },
-      { titulo: "Registre o custo", texto: "Informe o valor total pago. Se a entrada for doação ou produção interna, marque Entrada sem custo." },
-      { titulo: "Confirme e etiquete", texto: "Ao confirmar, o saldo sobe na hora. A tela oferece a impressão da etiqueta do lote para identificar o produto na câmara ou na prateleira." },
+      {
+        titulo: "Abra Entradas",
+        onde: "Menu lateral → Entradas → botão Registrar entrada (OPERACIONAL); ADMIN em Movimentações → Registrar entrada.",
+        texto: "Abra Entradas e clique em Registrar entrada, ou, no perfil ADMIN, abra Movimentações e clique em Registrar entrada. A janela Registrar entrada abre com o formulário de lançamento.",
+      },
+      {
+        titulo: "Escolha o produto",
+        onde: "Janela Registrar entrada → campos Produto e Como informar a compra.",
+        texto: "Busque o produto pelo nome. Em Como informar a compra, escolha Quantidade direta ou Por embalagem; preencha Quantidade (ou Quantidade de embalagens, Conteúdo de cada embalagem e Unidade do conteúdo) e confira Unidade da compra e a prévia Entrada: X.",
+      },
+      {
+        titulo: "Informe lote e validade",
+        onde: "Janela Registrar entrada → campos Lote do fabricante, Validade e Observação.",
+        texto: "Digite o Lote do fabricante impresso na embalagem, a Validade e, se quiser, uma Observação com fornecedor ou nota. A validade alimenta os alertas de vencimento e a ordem de consumo.",
+      },
+      {
+        titulo: "Registre o custo",
+        onde: "Janela Registrar entrada → campos Valor total pago (R$) e Entrada sem custo.",
+        texto: "Informe o valor total pago em Valor total pago (R$). Se a entrada for doação ou produção interna, marque Entrada sem custo (doação, produção interna) e o valor fica zerado.",
+      },
+      {
+        titulo: "Confirme e etiquete",
+        onde: "Janela Registrar entrada → botão Registrar entrada; depois janela Imprimir etiqueta ou Entradas → Reimprimir etiquetas.",
+        texto: "Clique em Registrar entrada no rodapé da janela. O saldo sobe na hora e a janela Imprimir etiqueta abre para você imprimir a etiqueta do lote. Para reimprimir depois, use Entradas → Reimprimir etiquetas → Imprimir etiqueta ou Movimentações → Imprimir etiqueta.",
+      },
     ],
     dica: "Uma entrada manual não substitui a nota fiscal quando ela existe. A nota mantém fornecedor, chave e conferência dos itens.",
     erros: [
@@ -146,12 +228,36 @@ export const ARTIGOS: ArtigoAjuda[] = [
     },
     palavrasChave: ["nota fiscal", "nfe", "xml", "pdf", "foto", "importar", "fornecedor", "conferência"],
     passos: [
-      { titulo: "Envie o documento", texto: "Aceite um PDF/XML ou até dez fotos da mesma nota, na ordem das páginas. O total deve ficar em até 4 MB." },
-      { titulo: "Leia a nota", texto: "Clique em Ler nota fiscal. O sistema extrai fornecedor, número, itens, quantidades e valores. Nada é lançado no estoque ainda." },
-      { titulo: "Confira os itens", texto: "Revise produto, unidade, fator de conversão, quantidade, validade e custo. Itens não reconhecidos entram em Sem classificação e podem receber uma categoria." },
-      { titulo: "Resolva as pendências", texto: "A tela indica o que falta antes de confirmar. Ajuste a categoria geral dos produtos novos ou escolha item por item." },
-      { titulo: "Confirme a entrada", texto: "Ao confirmar, produtos, lotes e saldo são atualizados. Reenviar a mesma nota não duplica o estoque." },
-      { titulo: "Imprima as etiquetas", texto: "Depois da confirmação, prepare as etiquetas dos itens recebidos para identificar lote e validade." },
+      {
+        titulo: "Envie o documento",
+        onde: "Menu lateral → Importar nota fiscal → card Documento da compra.",
+        texto: "No campo Nota fiscal em PDF, XML, JPG ou PNG, selecione o arquivo ou use Fotografar a nota pelo celular. É aceito um PDF/XML ou até dez fotos da mesma nota, somando até 4 MB; ordene as páginas com Antes e Depois ou remova com Remover.",
+      },
+      {
+        titulo: "Leia a nota",
+        onde: "Importar nota fiscal → card Documento da compra → botão Ler nota fiscal.",
+        texto: "Clique em Ler nota fiscal. O sistema abre o card NF-e com fornecedor, número, chave e itens extraídos. Nada é lançado no estoque até você confirmar; avisos aparecem no topo do card.",
+      },
+      {
+        titulo: "Confira os itens",
+        onde: "Importar nota fiscal → cards de cada item da NF-e.",
+        texto: "Em cada item, revise Incluir este item no estoque, Produto do catálogo ou Criar produto novo, Nome do novo produto, Categoria, Quantidade na nota, Unidade no estoque, Unidades por item da nota ou Conteúdo de cada unidade da nota, Custo total deste item (R$), Lote do fabricante e Validade. Se precisar ajustar o cadastro, clique em Abrir catálogo.",
+      },
+      {
+        titulo: "Resolva as pendências",
+        onde: "Importar nota fiscal → card NF-e (Categoria para todos os produtos novos) e card Confirmar entrada.",
+        texto: "Defina a Categoria para todos os produtos novos ou escolha item por item. Em Confirmar entrada, marque Conferi os itens, os descontos e os custos rateados; as pendências aparecem na lista e a soma dos custos precisa fechar o total da nota.",
+      },
+      {
+        titulo: "Confirme a entrada",
+        onde: "Importar nota fiscal → card Confirmar entrada → botão Confirmar entrada no estoque.",
+        texto: "Com as pendências resolvidas e a conferência marcada, clique em Confirmar entrada no estoque. Produtos, lotes e saldo são atualizados; se a nota já foi importada, o sistema avisa e não duplica o estoque.",
+      },
+      {
+        titulo: "Imprima as etiquetas",
+        onde: "Importar nota fiscal → card Etiquete os itens recebidos → botão Imprimir etiquetas desta entrada.",
+        texto: "Depois da confirmação, clique em Imprimir etiquetas desta entrada, confira a prévia na janela Etiquetas desta entrada e imprima para identificar lote e validade dos produtos recebidos.",
+      },
     ],
     dica: "A leitura automática é uma sugestão, não uma aprovação. A conferência humana evita erro de unidade e de produto parecido.",
     erros: [
@@ -175,12 +281,36 @@ export const ARTIGOS: ArtigoAjuda[] = [
     },
     palavrasChave: ["consumo", "baixa", "cozinha", "lote", "embalagem aberta", "preparo", "impressão"],
     passos: [
-      { titulo: "Escolha o produto", texto: "Busque pelo nome ou use as categorias. Cada cartão mostra o saldo consumível e a unidade." },
-      { titulo: "Informe a quantidade", texto: "Digite, use −/+ ou os atalhos. Preencher a quantidade seleciona o produto; zerar remove da seleção. O filtro Somente selecionados ajuda a revisar." },
-      { titulo: "Defina o lote", texto: "Por padrão, o sistema baixa primeiro o lote válido com vencimento mais próximo e, dentro dele, a embalagem aberta antes da fechada. Lote e observação permite escolher outro." },
-      { titulo: "Abra embalagens", texto: "Ao abrir um pacote, bolsa ou vasilhame, use Abrir embalagem. O restante fica controlado e é consumido antes da próxima embalagem fechada." },
-      { titulo: "Confirme o consumo", texto: "Registrar consumo de X itens abre a conferência. Você pode voltar, imprimir ou confirmar. A impressão antes da confirmação não altera o estoque." },
-      { titulo: "Feche o dia", texto: "Em Consumo do dia, o histórico mostra o que foi registrado. Imprimir lista do dia gera a lista consolidada, sem valores financeiros." },
+      {
+        titulo: "Escolha o produto",
+        onde: "Menu lateral → Consumo → card Novo consumo.",
+        texto: "Use a busca Buscar produto ou os botões de categoria. Cada cartão mostra Disponível: X unidade; para selecionar, informe a quantidade no controle de quantidade do produto. Você também pode chegar com o produto já escolhido por Estoque → Registrar consumo.",
+      },
+      {
+        titulo: "Informe a quantidade",
+        onde: "Consumo → card Novo consumo → botões −, +, atalhos +1/+2/+5 e botão de quantidade.",
+        texto: "Digite a quantidade no painel Quantidade de [produto] ou use −, + e os atalhos de quantidade. Para remover, zere ou clique em Remover. Marque Somente selecionados para revisar o que já foi escolhido e use Limpar busca para voltar à lista completa.",
+      },
+      {
+        titulo: "Defina o lote",
+        onde: "Consumo → card Novo consumo → botão Lote e observação (janela Detalhes de [produto]).",
+        texto: "Por padrão, o sistema usa o lote válido com vencimento mais próximo e a embalagem aberta antes da fechada. Para trocar, abra Lote e observação, selecione o Lote ou mantenha Escolha automática, preencha Observação (opcional) e clique em Pronto; use Usar lote automático para voltar à regra padrão.",
+      },
+      {
+        titulo: "Abra embalagens",
+        onde: "Consumo → botão Abrir embalagem no topo ou card Embalagens abertas → botão Consumir.",
+        texto: "Clique em Abrir embalagem, preencha os dados do pacote, bolsa ou vasilhame e confirme. A embalagem aparece no card Embalagens abertas; clique em Consumir para lançar o que foi usado. O restante é consumido antes da próxima embalagem fechada.",
+      },
+      {
+        titulo: "Confirme o consumo",
+        onde: "Consumo → card Novo consumo → botão Registrar consumo de X itens → janela Conferir itens do consumo.",
+        texto: "Clique em Registrar consumo de X itens, revise os produtos e quantidades na janela Conferir itens do consumo e escolha Voltar para editar, Imprimir lista ou Confirmar consumo. A impressão antes de confirmar não altera o estoque; em caso de falha, use Tentar novamente sem registrar duas vezes.",
+      },
+      {
+        titulo: "Feche o dia",
+        onde: "Consumo → card Consumo do dia.",
+        texto: "Escolha o Dia do consumo no campo de data para ver os lançamentos daquele dia, o Custo registrado e a tabela com Quando, Produto, Lote, Quantidade e Custo. Use Imprimir lista do dia para gerar a lista consolidada e Atualizar para recarregar.",
+      },
     ],
     dica: "Uma falha no envio desfaz o lote inteiro de consumo. A seleção permanece para você corrigir e tentar de novo; não registre duas vezes.",
     erros: [
@@ -204,11 +334,31 @@ export const ARTIGOS: ArtigoAjuda[] = [
     },
     palavrasChave: ["desperdício", "perda", "vencido", "descarte", "sobra", "motivo", "prejuízo"],
     passos: [
-      { titulo: "Escolha o item", texto: "Em Desperdício, use a lista de lotes com saldo ou clique em Registrar outra perda para buscar o produto." },
-      { titulo: "Escolha o motivo", texto: "Vencimento, deterioração, preparo incorreto, sobra não aproveitada ou outro. O motivo alimenta o relatório de perdas." },
-      { titulo: "Informe quantidade e lote", texto: "A baixa sai do lote escolhido. Se o item está vencido, use a lista de lotes vencidos para localizar mais rápido." },
-      { titulo: "Confirme o descarte", texto: "Ao confirmar, o saldo cai na hora e o lançamento entra no histórico geral de desperdício." },
-      { titulo: "Acompanhe o prejuízo", texto: "O histórico e os relatórios mostram quantidade e valor perdido por motivo e por período." },
+      {
+        titulo: "Escolha o item",
+        onde: "Menu lateral → Desperdício → cards Itens para excluir do estoque, Registrar outra perda e Embalagens abertas.",
+        texto: "O ADMIN usa Itens para excluir do estoque, filtra Lotes vencidos ou Todos os lotes com saldo, busca o produto e clica em Excluir do estoque. Qualquer perfil operacional usa Registrar outra perda → campo Produto; para sobras de embalagens, use Registrar desperdício no card Embalagens abertas.",
+      },
+      {
+        titulo: "Escolha o motivo",
+        onde: "Desperdício → card Registrar outra perda ou janela Excluir do estoque → campo Motivo.",
+        texto: "Selecione o Motivo: Vencimento, Deterioração, Preparo incorreto, Sobra não aproveitada ou Outro. Se escolher Outro, preencha Descreva o motivo; use Observação (opcional) para notas internas e clique em Registrar desperdício ou Confirmar exclusão do estoque.",
+      },
+      {
+        titulo: "Informe quantidade e lote",
+        onde: "Desperdício → card Registrar outra perda → campos Quantidade descartada, Escolho o lote manualmente e Lote descartado.",
+        texto: "Informe a Quantidade descartada dentro do saldo disponível. Para escolher o lote, marque Escolho o lote manualmente e selecione em Lote descartado; sem marcar, o sistema aplica a regra FIFO. Para itens vencidos, use o card Itens para excluir do estoque com Situação Lotes vencidos.",
+      },
+      {
+        titulo: "Confirme o descarte",
+        onde: "Desperdício → botão Registrar desperdício (ou Confirmar exclusão do estoque) e card Histórico geral de desperdício.",
+        texto: "Clique em Registrar desperdício ou Confirmar exclusão do estoque. O saldo cai na hora e o lançamento entra em Histórico geral de desperdício; acompanhe os filtros Buscar produto ou lote, Motivo da perda, De e Até.",
+      },
+      {
+        titulo: "Acompanhe o prejuízo",
+        onde: "Desperdício → card Histórico geral de desperdício e Relatórios e CMV → card Desperdício.",
+        texto: "No Histórico geral de desperdício, veja o total Prejuízo e a tabela com Quando, Produto, Lote, Quantidade, Motivo, Prejuízo e Estoque. Em Relatórios e CMV, escolha o período, clique em Recalcular e leia o card Desperdício em Por motivo e Lançamentos.",
+      },
     ],
     dica: "A diferença negativa encontrada no balanço também aparece como desperdício, com motivo próprio. Isso mantém o ajuste rastreável.",
     erros: [
@@ -231,13 +381,33 @@ export const ARTIGOS: ArtigoAjuda[] = [
     },
     palavrasChave: ["balanço", "contagem", "inventário", "divergência", "ajuste", "físico", "sistema"],
     passos: [
-      { titulo: "Crie o balanço", texto: "Clique em Novo balanço e escolha o escopo. A contagem pode ser feita aos poucos: cada valor confirmado fica salvo." },
-      { titulo: "Conte o físico", texto: "Informe a quantidade encontrada na prateleira, câmara ou freezers. Use a unidade do produto e confira antes de salvar." },
-      { titulo: "Compare com o sistema", texto: "A tela mostra o saldo do sistema e a diferença. Itens sem contagem ficam pendentes; não são ajustados por adivinhação." },
-      { titulo: "Finalize", texto: "A equipe operacional inicia e conta; a confirmação final é do Administrador. Ao confirmar, as diferenças viram ajustes de estoque." },
-      { titulo: "Veja a diferença negativa", texto: "Se o físico é menor que o sistema, a diferença entra no Desperdício como diferença negativa de balanço." },
+      {
+        titulo: "Crie o balanço",
+        onde: "Menu lateral → Balanço físico → botão Novo balanço (janela Novo balanço); agendamento no card Agendamento do balanço (ADMIN).",
+        texto: "Clique em Novo balanço, escolha Abrangência Geral — todos os produtos ativos ou Parcial — por categoria(s) de alimento, selecione as categorias e clique em Criar balanço. Depois, no card Balanços, clique em Iniciar contagem. O ADMIN pode definir a frequência em Agendamento do balanço e clicar em Criar agendamento ou Salvar agendamento.",
+      },
+      {
+        titulo: "Conte o físico",
+        onde: "Balanço físico → card Balanços → Iniciar contagem → coluna Contagem física → botão OK.",
+        texto: "Expanda o balanço e preencha a Contagem física de cada produto na unidade indicada. Confira o Resultado e clique em OK para salvar o item; cada item confirmado fica salvo na hora e você pode continuar depois.",
+      },
+      {
+        titulo: "Compare com o sistema",
+        onde: "Balanço físico → card Balanços → colunas Sistema, Contagem física e Resultado.",
+        texto: "Acompanhe o contador itens contados e a barra de progresso. Itens sem contagem ficam pendentes e mostram o saldo do sistema, mas não são ajustados. O ADMIN pode clicar em Aceitar saldo do sistema para preencher os pendentes com o saldo atual, após confirmar a janela Aceitar saldo do sistema?.",
+      },
+      {
+        titulo: "Finalize",
+        onde: "Balanço físico → card Balanços → botões Confirmar balanço e Gerar ajustes de estoque (ADMIN).",
+        texto: "A equipe operacional inicia e conta; quando todos os itens estiverem contados, o ADMIN clica em Confirmar balanço (ou Finalizar sem itens, se o balanço tiver 0 itens). Depois, se houver diferenças pendentes, clique em Gerar ajustes de estoque para aplicar os ajustes.",
+      },
+      {
+        titulo: "Veja a diferença negativa",
+        onde: "Desperdício → card Histórico geral de desperdício (filtro Motivo da perda) e Relatórios e CMV → card Desperdício.",
+        texto: "Quando os ajustes são aplicados, a diferença negativa entra no Histórico geral de desperdício com o motivo Diferença negativa de balanço. Filtre por esse motivo e período em Desperdício e confira também o card Desperdício em Relatórios e CMV.",
+      },
     ],
-    dica: "Aceitar saldo do sistema é uma decisão consciente: use quando a contagem não foi feita e você quer manter o saldo atual, não quando há divergência real.",
+    dica: "No Balanço físico, o botão Aceitar saldo do sistema é uma decisão consciente: use quando a contagem não foi feita e você quer manter o saldo atual, não quando há divergência real.",
     erros: [
       { pergunta: "A contagem divergiu. O que faço?", resposta: "Confira se a unidade e o lote estão certos, se há entrada ou consumo não lançado e conte novamente. Só então finalize o balanço." },
       { pergunta: "Posso deixar itens sem contar?", resposta: "Sim, mas eles não serão ajustados. O balanço fica com pendências e a diferença desses itens continua fora do cálculo." },
@@ -258,15 +428,51 @@ export const ARTIGOS: ArtigoAjuda[] = [
     },
     palavrasChave: ["relatório", "relatórios", "cmv", "faturamento", "receita", "meta", "pdf", "excel", "xls", "csv", "custo", "margem", "desperdício", "consumo", "fechamento"],
     passos: [
-      { titulo: "Escolha o período", texto: "Informe De e Até e clique em Recalcular. O CMV, os blocos de consumo e desperdício e a exportação usam o mesmo intervalo." },
-      { titulo: "Informe o faturamento", texto: "Cada dia precisa de um valor. R$ 0 significa dia sem vendas; campo vazio é dia pendente. Administrador e Nutricionista podem salvar." },
-      { titulo: "Leia o CMV em reais", texto: "CMV = estoque inicial + compras − estoque final. É quanto custou a mercadoria que passou pela cozinha no período." },
-      { titulo: "Leia o percentual", texto: "O percentual é CMV ÷ faturamento do período. Ele permite comparar períodos e cozinhas de tamanhos diferentes." },
-      { titulo: "Confira o que compõe o custo", texto: "A tela separa consumo registrado, desperdício, ajustes de balanço e faturamento usado. Use esses números para explicar o resultado, não só o total." },
-      { titulo: "Resolva o pendente", texto: "Se faltar faturamento em qualquer dia, o percentual fica pendente. Informe R$ 0 nos dias sem venda para fechar a base." },
-      { titulo: "Compare com a meta", texto: "A meta de CMV é um percentual ideal. A tela mostra a diferença em pontos percentuais e destaca se o período ficou acima ou abaixo." },
-      { titulo: "Acompanhe mês a mês", texto: "O bloco CMV mês a mês mostra a evolução. Uma compra grande pode distorcer um mês; olhe a tendência antes de concluir." },
-      { titulo: "Exporte", texto: "Exporte em PDF para compartilhar, planilha Excel para analisar e CSV para integrar. Escolha o relatório e o formato na janela de exportação." },
+      {
+        titulo: "Escolha o período",
+        onde: "Menu lateral → Relatórios e CMV → card Período dos relatórios e CMV.",
+        texto: "Preencha os campos De e Até e clique em Recalcular. O CMV, os blocos de consumo e desperdício e a exportação usam o mesmo intervalo. Na Visão geral, o botão Ver relatório destes 30 dias abre esta tela com o período preenchido.",
+      },
+      {
+        titulo: "Informe o faturamento",
+        onde: "Relatórios e CMV → card Período dos relatórios e CMV → bloco Faturamento por dia (também na Visão geral).",
+        texto: "Selecione o Dia do faturamento, preencha Faturamento do dia (R$) e clique em Salvar faturamento. R$ 0 significa dia sem vendas; campo vazio é dia pendente. Use Ver dias do período e Editar para corrigir qualquer data. Administrador e Nutricionista podem salvar.",
+      },
+      {
+        titulo: "Leia o CMV em reais",
+        onde: "Relatórios e CMV → card Período dos relatórios e CMV → painel CMV e tabela de composição.",
+        texto: "Leia o valor em CMV e confira as linhas Estoque no início do período, + Compras no período, − Estoque no fim do período e CMV do período. A fórmula é CMV = estoque inicial + compras − estoque final: quanto custou a mercadoria que passou pela cozinha.",
+      },
+      {
+        titulo: "Leia o percentual",
+        onde: "Relatórios e CMV → card Período dos relatórios e CMV → medidor Percentual de CMV e tabela de composição.",
+        texto: "O percentual é CMV ÷ faturamento do período e aparece no medidor Percentual de CMV. Ele permite comparar períodos e cozinhas de tamanhos diferentes; se faltar faturamento, o percentual fica pendente.",
+      },
+      {
+        titulo: "Confira o que compõe o custo",
+        onde: "Relatórios e CMV → card Período dos relatórios e CMV → tabela ao lado do CMV e cards Desperdício e Consumo médio.",
+        texto: "Na tabela ao lado do CMV, leia Consumo registrado, Desperdício, % de desperdício sobre o CMV, Ajustes positivos em balanços e Diferença para a meta. Role a tela para conferir os cards Desperdício e Consumo médio e explicar o resultado, não só o total.",
+      },
+      {
+        titulo: "Resolva o pendente",
+        onde: "Relatórios e CMV → card Período dos relatórios e CMV → aviso de percentual pendente e bloco Faturamento por dia.",
+        texto: "Se aparecer Percentual pendente: faltam X dia(s) de faturamento, abra Ver dias do período, localize as datas como Não informado e clique em Editar. Preencha o valor ou R$ 0 nos dias sem venda e clique em Salvar faturamento.",
+      },
+      {
+        titulo: "Compare com a meta",
+        onde: "Relatórios e CMV → card Meta de CMV e card Período dos relatórios e CMV (medidor e tabela).",
+        texto: "Em Meta de CMV, preencha Percentual ideal de CMV (%) e clique em Salvar meta. O medidor Percentual de CMV e a linha Diferença para a meta mostram em pontos percentuais se o período ficou acima ou abaixo da meta; o valor também aparece na Visão geral.",
+      },
+      {
+        titulo: "Acompanhe mês a mês",
+        onde: "Relatórios e CMV → card CMV mês a mês no período.",
+        texto: "Veja o gráfico e a tabela com Período, CMV, Compras e Desperdício. Para ampliar o histórico, altere De e Até no topo e clique em Recalcular. Uma compra grande pode distorcer um mês; olhe a tendência antes de concluir.",
+      },
+      {
+        titulo: "Exporte",
+        onde: "Relatórios e CMV → card Exportar relatórios → botão Exportar relatório (janela Exportar relatório).",
+        texto: "Clique em Exportar relatório, escolha o Relatório (grupos Estoque, Consumo e perdas ou Financeiro) e o Formato (Planilha, PDF ou CSV) e confirme em Exportar XLS, Exportar PDF ou Exportar CSV. O período usado aparece no campo Período da janela.",
+      },
     ],
     dica: "Relatório bom é relatório usado: feche o faturamento todo dia, revise o CMV toda semana e compare o fechamento do mês com a meta. O número sozinho não decide nada; a rotina sim.",
     erros: [
@@ -292,15 +498,51 @@ export const ARTIGOS: ArtigoAjuda[] = [
     },
     palavrasChave: ["relatórios", "blocos", "cmv mensal", "desperdício", "consumo médio", "reposição", "exportação", "meta", "indicadores", "análise", "prejuízo"],
     passos: [
-      { titulo: "CMV do período", texto: "É o retrato financeiro: estoque inicial, compras, estoque final, CMV e faturamento. Comece por ele para saber quanto custou a operação." },
-      { titulo: "Faturamento por dia", texto: "É a base do percentual. Feche todos os dias, inclusive os sem venda (R$ 0). O histórico permite corrigir qualquer data." },
-      { titulo: "CMV mês a mês", texto: "Mostra a evolução do custo e das compras. Use para separar um mês atípico de uma tendência de alta." },
-      { titulo: "Desperdício", texto: "Soma o prejuízo e agrupa por motivo. Serve para atacar a causa: validade, sobra, deterioração ou erro de preparo." },
-      { titulo: "Consumo médio", texto: "Mostra o custo médio por dia da semana e a média diária por produto. Ajuda a dimensionar compras e produção." },
-      { titulo: "Reposição sugerida", texto: "Cruza saldo, mínimo e consumo médio dos últimos 7 dias para sugerir quanto comprar. A média pode ser automática (histórico) ou manual (sem histórico)." },
-      { titulo: "Meta de CMV", texto: "Define o percentual ideal. A meta aparece na comparação do período e no painel; ajuste com base na realidade da operação." },
-      { titulo: "Exportar relatórios", texto: "São 11 relatórios em PDF, planilha Excel ou CSV. Estoque, vencimentos, embalagens e reposição usam a posição atual; consumo, desperdício, faturamento e CMV usam o período." },
-      { titulo: "Leia em conjunto", texto: "CMV alto com desperdício alto pede uma ação diferente de CMV alto com compras concentradas. Cruze os blocos antes de decidir." },
+      {
+        titulo: "CMV do período",
+        onde: "Menu lateral → Relatórios e CMV → card Período dos relatórios e CMV.",
+        texto: "Ajuste De e Até, clique em Recalcular e leia o painel CMV e a tabela com Estoque no início do período, + Compras no período, − Estoque no fim do período, CMV do período e Faturamento usado no cálculo. Comece por ele para saber quanto custou a operação.",
+      },
+      {
+        titulo: "Faturamento por dia",
+        onde: "Relatórios e CMV → card Período dos relatórios e CMV → bloco Faturamento por dia (também na Visão geral).",
+        texto: "Em Faturamento por dia, selecione o Dia do faturamento, informe o valor em Faturamento do dia (R$) e clique em Salvar faturamento. Feche todos os dias, inclusive os sem venda (R$ 0); use Ver dias do período e Editar para corrigir qualquer data.",
+      },
+      {
+        titulo: "CMV mês a mês",
+        onde: "Relatórios e CMV → card CMV mês a mês no período.",
+        texto: "Leia o gráfico e a tabela com Período, CMV, Compras e Desperdício. Para analisar mais meses, amplie De e Até no topo e clique em Recalcular; use os números para separar um mês atípico de uma tendência de alta.",
+      },
+      {
+        titulo: "Desperdício",
+        onde: "Relatórios e CMV → card Desperdício; o detalhe fica em Desperdício → Histórico geral de desperdício.",
+        texto: "No card Desperdício, veja o total Prejuízo, o gráfico Por motivo e a tabela Lançamentos. Para investigar uma perda, abra Desperdício → Histórico geral de desperdício e filtre por Motivo da perda, De e Até; ataque a causa: validade, sobra, deterioração ou erro de preparo.",
+      },
+      {
+        titulo: "Consumo médio",
+        onde: "Relatórios e CMV → card Consumo médio.",
+        texto: "Leia o Custo médio por dia da semana e a tabela Consumo médio diário por produto, com Total no período e Média/dia. Ajuste De e Até e clique em Recalcular para mudar o período; use os números para dimensionar compras e produção.",
+      },
+      {
+        titulo: "Reposição sugerida",
+        onde: "Relatórios e CMV → card Reposição sugerida.",
+        texto: "Expanda o card e veja Produto, Categoria, Saldo, Mínimo, Consumo/dia e Comprar. A origem mostra se a média é Automático (histórico) ou Manual (sem histórico). Para definir a média manual, o ADMIN abre Catálogo → Produtos, edita o produto, preenche Consumo diário manual (sem histórico) e clica em Salvar produto.",
+      },
+      {
+        titulo: "Meta de CMV",
+        onde: "Relatórios e CMV → card Meta de CMV.",
+        texto: "Digite o Percentual ideal de CMV (%) e clique em Salvar meta. A meta aparece na comparação do período, no medidor Percentual de CMV e na Visão geral; ajuste com base na realidade da operação.",
+      },
+      {
+        titulo: "Exportar relatórios",
+        onde: "Relatórios e CMV → card Exportar relatórios → botão Exportar relatório (janela Exportar relatório).",
+        texto: "Clique em Exportar relatório, escolha o Relatório e o Formato (Planilha, PDF ou CSV) e clique em Exportar. São 11 relatórios: Estoque atual, Próximos vencimentos, Vencidos, Embalagens abertas, Reposição sugerida, Consumo médio, Consumo por dia da semana, Desperdício, Faturamento, CMV e CMV mensal. Estoque, vencimentos, embalagens e reposição usam a posição atual; os demais usam o período.",
+      },
+      {
+        titulo: "Leia em conjunto",
+        onde: "Relatórios e CMV → cards CMV do período, Desperdício, Consumo médio e Reposição sugerida; exportação em Exportar relatórios.",
+        texto: "Mantenha o mesmo período em todos os cards. CMV alto com desperdício alto pede uma ação diferente de CMV alto com compras concentradas; cruze os blocos e exporte o relatório em Exportar relatório para discutir os números com a equipe antes de decidir.",
+      },
     ],
     dica: "Use sempre o mesmo período ao comparar. Um CMV de 30% em 30 dias não se compara com um CMV de 30% em 7 dias sem olhar o volume e as compras.",
     erros: [
@@ -325,14 +567,46 @@ export const ARTIGOS: ArtigoAjuda[] = [
     },
     palavrasChave: ["rotina", "análise", "fechamento", "semanal", "mensal", "cmv", "meta", "decisão", "reunião", "equipe", "exportar"],
     passos: [
-      { titulo: "Todo dia: feche o faturamento", texto: "Informe o total de vendas do dia, mesmo quando for R$ 0. Sem essa base, o percentual do CMV fica pendente." },
-      { titulo: "Toda semana: olhe o consumo", texto: "Compare a média diária por produto e por dia da semana. Ajuste porções, produção e compras antes que o desvio vire rotina." },
-      { titulo: "Toda semana: ataque o desperdício", texto: "Veja o prejuízo por motivo. Se validade lidera, revise recebimento e giro; se sobra lidera, revise porcionamento e produção." },
-      { titulo: "Toda semana: planeje a reposição", texto: "Use a reposição sugerida como ponto de partida. Confirme com a escala, o menu e a sazonalidade antes de comprar." },
-      { titulo: "Todo mês: feche o CMV", texto: "Confira estoque inicial, compras e estoque final. O balanço precisa estar concluído antes de comparar o percentual com a meta." },
-      { titulo: "Todo mês: compare a meta", texto: "Olhe a diferença em pontos percentuais e a tendência dos últimos meses. Uma oscilação isolada não é diagnóstico." },
-      { titulo: "Registre a decisão", texto: "Anote o que mudou (compra, ficha técnica, porção, fornecedor) e acompanhe o efeito no mês seguinte. Isso transforma relatório em aprendizado." },
-      { titulo: "Compartilhe", texto: "Exporte em PDF para a reunião ou em planilha para a análise. Use o mesmo período e explique o que cada número significa." },
+      {
+        titulo: "Todo dia: feche o faturamento",
+        onde: "Relatórios e CMV → card Período dos relatórios e CMV → bloco Faturamento por dia (ou Visão geral → CMV).",
+        texto: "Selecione o Dia do faturamento, preencha Faturamento do dia (R$) e clique em Salvar faturamento. Informe o total de vendas do dia, mesmo quando for R$ 0; sem essa base, o percentual do CMV fica pendente.",
+      },
+      {
+        titulo: "Toda semana: olhe o consumo",
+        onde: "Relatórios e CMV → card Consumo médio; detalhe em Consumo → card Consumo do dia.",
+        texto: "Ajuste De e Até e clique em Recalcular. Compare o Custo médio por dia da semana e a tabela Consumo médio diário por produto; se algo parecer fora do padrão, abra Consumo → Consumo do dia e filtre a data para revisar os lançamentos. Ajuste porções, produção e compras antes que o desvio vire rotina.",
+      },
+      {
+        titulo: "Toda semana: ataque o desperdício",
+        onde: "Relatórios e CMV → card Desperdício; detalhe em Desperdício → Histórico geral de desperdício.",
+        texto: "No card Desperdício, veja Prejuízo, Por motivo e Lançamentos. Para detalhar, abra Desperdício → Histórico geral de desperdício, filtre Motivo da perda, De e Até e identifique a causa. Se validade lidera, revise recebimento e giro; se sobra lidera, revise porcionamento e produção.",
+      },
+      {
+        titulo: "Toda semana: planeje a reposição",
+        onde: "Relatórios e CMV → card Reposição sugerida; média manual em Catálogo → Produtos.",
+        texto: "Expanda Reposição sugerida e use a coluna Comprar e o Consumo/dia como ponto de partida. Confirme com a escala, o menu e a sazonalidade antes de comprar; o ADMIN pode ajustar a média em Catálogo → Produtos → Editar → Consumo diário manual (sem histórico) → Salvar produto.",
+      },
+      {
+        titulo: "Todo mês: feche o CMV",
+        onde: "Relatórios e CMV → card Período dos relatórios e CMV e card CMV mês a mês; contagens em Balanço físico.",
+        texto: "Defina o mês em De e Até, clique em Recalcular e confira Estoque no início do período, + Compras, − Estoque no fim do período e CMV do período. O balanço precisa estar concluído (e os ajustes aplicados pelo ADMIN em Balanço físico → Balanços → Gerar ajustes de estoque) antes de comparar o percentual com a meta.",
+      },
+      {
+        titulo: "Todo mês: compare a meta",
+        onde: "Relatórios e CMV → medidor Percentual de CMV, linha Diferença para a meta, card CMV mês a mês e card Meta de CMV.",
+        texto: "Olhe a Diferença para a meta em pontos percentuais e a tendência em CMV mês a mês. Se a meta estiver desatualizada, ajuste em Meta de CMV → Percentual ideal de CMV (%) → Salvar meta. Uma oscilação isolada não é diagnóstico.",
+      },
+      {
+        titulo: "Registre a decisão",
+        onde: "Relatórios e CMV → Exportar relatórios e campos Observação em Entradas, Consumo e Desperdício.",
+        texto: "Não há uma tela de plano de ação: exporte o PDF ou planilha em Relatórios e CMV → Exportar relatório e anote em sua ata ou documento o que mudou (compra, ficha técnica, porção, fornecedor). Registre observações nos lançamentos em Entradas, Consumo → Lote e observação e Desperdício → Observação, e acompanhe o efeito no mês seguinte.",
+      },
+      {
+        titulo: "Compartilhe",
+        onde: "Relatórios e CMV → card Exportar relatórios → botão Exportar relatório (janela Exportar relatório).",
+        texto: "Clique em Exportar relatório, escolha o Relatório e o Formato PDF, Planilha ou CSV e clique em Exportar. Use o mesmo período definido no topo da tela e explique o que cada número significa na reunião com a equipe.",
+      },
     ],
     dica: "Uma rotina de 15 minutos por semana rende mais do que uma análise extensa uma vez por ano. Compare períodos equivalentes e aja sobre uma causa por vez.",
     erros: [
@@ -356,12 +630,36 @@ export const ARTIGOS: ArtigoAjuda[] = [
     },
     palavrasChave: ["usuário", "perfil", "permissão", "admin", "cozinha", "operacional", "nutricionista", "acesso", "senha"],
     passos: [
-      { titulo: "Administrador", texto: "Configura o restaurante, o catálogo, os usuários e o faturamento. Acessa estoque, entradas, notas, consumo, desperdício, balanço e relatórios." },
-      { titulo: "Operacional", texto: "Opera o dia a dia: estoque, entradas, notas fiscais, consumo, desperdício e contagens. Não altera catálogo, usuários, movimentações ou relatórios." },
-      { titulo: "Cozinha", texto: "Perfil operacional de cozinha: estoque, consumo, desperdício, balanço e consulta ao catálogo. Não importa notas nem registra entradas." },
-      { titulo: "Nutricionista", texto: "Acompanha a Visão geral, os Relatórios e o CMV, incluindo o faturamento diário. Não opera estoque nem consumo." },
-      { titulo: "Cadastre a equipe", texto: "O Administrador abre Usuários, clica em Novo usuário e informa nome, e-mail, perfil e senha. O acesso pode ser desativado sem apagar o histórico." },
-      { titulo: "Redefina uma senha", texto: "O Administrador edita o usuário e define uma nova senha. Se o próprio Administrador perdeu o acesso, a equipe de plataforma pode redefinir pelo painel." },
+      {
+        titulo: "Administrador",
+        onde: "Menu lateral: Visão geral, Estoque, Consumo, Desperdício, Movimentações, Balanço físico, Relatórios e CMV, Catálogo e Usuários.",
+        texto: "Configura o restaurante em Catálogo (Produtos e Categorias), gerencia a equipe em Usuários, lança compras em Movimentações → Importar nota fiscal ou Registrar entrada, acompanha Consumo e Desperdício, cria e agenda contagens em Balanço físico e analisa tudo em Relatórios e CMV.",
+      },
+      {
+        titulo: "Operacional",
+        onde: "Menu lateral: Estoque, Consumo, Desperdício, Balanço físico, Entradas, Importar nota fiscal e Catálogo (Consulta).",
+        texto: "Opera o dia a dia: consulta saldos em Estoque, registra compras em Entradas → Registrar entrada e Importar nota fiscal, baixa consumo em Consumo, lança perdas em Desperdício e conta itens em Balanço físico. Não acessa Movimentações, Usuários, Relatórios e CMV nem edita o Catálogo.",
+      },
+      {
+        titulo: "Cozinha",
+        onde: "Menu lateral: Estoque, Consumo, Desperdício, Balanço físico e Catálogo (Consulta).",
+        texto: "Perfil operacional de cozinha: consulta saldos e lotes em Estoque, registra consumo em Consumo (incluindo Abrir embalagem), lança perdas em Desperdício e participa da contagem em Balanço físico. Não vê Entradas, Importar nota fiscal, Movimentações, Usuários nem Relatórios e CMV, e consulta o Catálogo somente para leitura.",
+      },
+      {
+        titulo: "Nutricionista",
+        onde: "Menu lateral: Visão geral e Relatórios e CMV.",
+        texto: "Acompanha indicadores em Visão geral e analisa o CMV em Relatórios e CMV, incluindo o faturamento diário no bloco Faturamento por dia e a Meta de CMV. Não opera Estoque, Consumo, Desperdício, Balanço físico, Entradas nem Usuários.",
+      },
+      {
+        titulo: "Cadastre a equipe",
+        onde: "Menu lateral → Usuários → botão Novo usuário (janela Novo usuário).",
+        texto: "O Administrador abre Usuários, clica em Novo usuário, preenche Nome, E-mail, Perfil, Senha e Confirmar senha e clica em Salvar. Na lista Equipe, use Editar para alterar dados e o botão de situação na linha do usuário para desativar ou reativar o acesso sem apagar o histórico.",
+      },
+      {
+        titulo: "Redefina uma senha",
+        onde: "Usuários → Editar (janela Editar [nome]) → Nova senha e Confirmar senha → Salvar; PLATAFORMA em Restaurantes → Redefinir senha.",
+        texto: "O Administrador abre Usuários, clica em Editar no usuário, preenche Nova senha (deixe vazio para manter) e Confirmar senha e clica em Salvar. Se o próprio Administrador perdeu o acesso, a equipe de plataforma entra em Restaurantes, clica em Redefinir senha, informa Nova senha do administrador e Confirmar senha e clica em Salvar nova senha.",
+      },
     ],
     dica: "Dê a cada pessoa o menor perfil que resolve o trabalho dela. Isso reduz erro operacional e deixa o histórico mais confiável.",
     erros: [
@@ -382,12 +680,36 @@ export const ARTIGOS: ArtigoAjuda[] = [
       legenda: "A central de alertas no topo reúne vencimentos, estoque baixo e pendências.",
     },
     passos: [
-      { titulo: "Não consigo entrar", texto: "Confira e-mail e senha. Se a conta foi desativada, peça ao Administrador do restaurante para reativar. Se a senha foi esquecida, o Administrador redefine em Usuários." },
-      { titulo: "A sessão expirou", texto: "Entre novamente. A sessão dura 24 horas; uma mensagem de sessão inválida apenas pede um novo login." },
-      { titulo: "O saldo não bate", texto: "Confira entradas, notas confirmadas, consumo, desperdício e o último balanço. Se a diferença for física, faça uma nova contagem antes de ajustar." },
-      { titulo: "A nota não é lida", texto: "Use PDF, XML, JPG ou PNG, até 4 MB no total. Fotos escuras, tortas ou fora de ordem reduzem a leitura. Confira os itens antes de confirmar." },
-      { titulo: "A impressão não abre", texto: "Permita janelas pop-up para o endereço do EstoQ. Na impressão de etiquetas, use escala de 100% e confira o tamanho do papel." },
-      { titulo: "A tela parece lenta no primeiro acesso", texto: "O servidor pode estar iniciando. Aguarde alguns segundos e tente de novo. Se persistir, confira a conexão e avise o suporte." },
+      {
+        titulo: "Não consigo entrar",
+        onde: "Tela de login (fora do sistema) e, para o ADMIN, menu lateral → Usuários.",
+        texto: "Na tela de login, confira E-mail e Senha, use Mostrar senha se precisar e clique em Entrar. Se aparecer confirmação de e-mail pendente, clique em Reenviar confirmação de e-mail. Se a conta foi desativada, o ADMIN abre Usuários, localiza a pessoa e usa o botão de reativar; se a senha foi esquecida, o ADMIN abre Usuários → Editar, define Nova senha e Confirmar senha e clica em Salvar.",
+      },
+      {
+        titulo: "A sessão expirou",
+        onde: "Tela de login e botão Sair da conta no rodapé do menu lateral.",
+        texto: "Quando a sessão expirar, o sistema volta para a tela de login: informe E-mail e Senha e clique em Entrar. A sessão dura 24 horas; para sair manualmente antes, clique em Sair da conta no rodapé do menu lateral e confirme em Confirmar saída.",
+      },
+      {
+        titulo: "O saldo não bate",
+        onde: "Menu lateral → Estoque (detalhe do produto), Movimentações, Consumo, Desperdício e Balanço físico.",
+        texto: "Em Estoque, abra o produto e confira os Lotes; em Movimentações, filtre o Histórico por tipo, usuário e De/Até; em Consumo, veja Consumo do dia; em Desperdício, consulte Histórico geral de desperdício; em Balanço físico, veja o último Balanço. Se a diferença for física, crie e conte um novo Balanço físico antes de ajustar.",
+      },
+      {
+        titulo: "A nota não é lida",
+        onde: "Menu lateral → Importar nota fiscal → card Documento da compra.",
+        texto: "Envie PDF, XML, JPG ou PNG em Nota fiscal em PDF, XML, JPG ou PNG ou use Fotografar a nota pelo celular, com até 4 MB no total. Ordene as fotos com Antes e Depois, clique em Ler nota fiscal e confira os itens em NF-e antes de confirmar em Confirmar entrada no estoque. Fotos escuras, tortas ou fora de ordem reduzem a leitura.",
+      },
+      {
+        titulo: "A impressão não abre",
+        onde: "Telas com botão de imprimir: Entradas/Importar nota fiscal (etiquetas), Consumo (Imprimir lista do dia), Balanço físico (ícone de impressora) e Relatórios e CMV (Exportar relatório).",
+        texto: "Permita janelas pop-up para o endereço do EstoQ no navegador. Ao imprimir etiquetas em Imprimir etiqueta ou Imprimir etiquetas desta entrada, use escala de 100% e confira o tamanho do papel na prévia. Para listas e balanços, use a prévia de impressão antes de confirmar.",
+      },
+      {
+        titulo: "A tela parece lenta no primeiro acesso",
+        onde: "Qualquer tela após o login, como Visão geral, Estoque ou Relatórios e CMV.",
+        texto: "O servidor pode estar iniciando: aguarde alguns segundos e use o botão Atualizar do card ou Tentar novamente na faixa de aviso. Se persistir, confira a conexão e avise o suporte informando a tela, o horário e o que você tentou fazer.",
+      },
     ],
     dica: "Antes de abrir um chamado, anote a tela, o horário e o que você tentou fazer. Isso acelera a análise e evita retrabalho.",
     erros: [
@@ -404,11 +726,31 @@ export const ARTIGOS: ArtigoAjuda[] = [
     perfis: ["PLATAFORMA"],
     palavrasChave: ["plataforma", "restaurante", "admin", "redefinir senha", "backup", "suporte"],
     passos: [
-      { titulo: "Veja os restaurantes", texto: "O painel lista as cozinhas cadastradas, com situação, data de criação e quantidade de usuários." },
-      { titulo: "Suspenda ou reative uma cozinha", texto: "Suspender bloqueia o acesso de toda a equipe na hora. Reativar devolve o acesso sem apagar os dados." },
-      { titulo: "Redefina o acesso do Administrador", texto: "Use Redefinir senha quando o responsável perder o acesso. A operação não altera os dados da cozinha." },
-      { titulo: "Gere um backup", texto: "Em Backup completo, gere e baixe o dump do banco. O recurso é exclusivo da plataforma e inclui dados de todos os restaurantes." },
-      { titulo: "Oriente o suporte", texto: "Para dúvidas de operação, indique a Central de ajuda dentro do sistema. Para problemas de acesso, valide o e-mail e o perfil antes de redefinir." },
+      {
+        titulo: "Veja os restaurantes",
+        onde: "Menu lateral → Restaurantes → card Cozinhas.",
+        texto: "Abra Restaurantes e consulte o card Cozinhas com as colunas Nome, Criada em, Usuários e Situação (Ativa ou Suspensa). Use Atualizar para recarregar a lista; cada linha traz as ações Suspender/Reativar e Redefinir senha.",
+      },
+      {
+        titulo: "Suspenda ou reative uma cozinha",
+        onde: "Restaurantes → card Cozinhas → botão Suspender ou Reativar na linha do restaurante.",
+        texto: "Clique em Suspender na linha da cozinha para bloquear o acesso de toda a equipe na hora, ou em Reativar para devolver o acesso sem apagar os dados. A situação muda na coluna Situação e o botão passa a mostrar a ação contrária.",
+      },
+      {
+        titulo: "Redefina o acesso do Administrador",
+        onde: "Restaurantes → card Cozinhas → botão Redefinir senha (janela Redefinir senha — [restaurante]).",
+        texto: "Clique em Redefinir senha na linha do restaurante, preencha Nova senha do administrador e Confirmar senha na janela aberta e clique em Salvar nova senha. A operação altera a senha do administrador na hora, sem mudar os dados da cozinha; avise o responsável.",
+      },
+      {
+        titulo: "Gere um backup",
+        onde: "Menu lateral → Backup completo (tela Backup completo da plataforma) → botão Gerar backup agora.",
+        texto: "Clique em Gerar backup agora; o arquivo é baixado automaticamente para sua máquina. Em Backups salvos, use Baixar para baixar uma cópia existente. O recurso é exclusivo da plataforma, inclui dados de todos os restaurantes e a cópia deve ser guardada fora do servidor.",
+      },
+      {
+        titulo: "Oriente o suporte",
+        onde: "Central de ajuda (botão ? no topo) e Restaurantes → card Cozinhas.",
+        texto: "Para dúvidas de operação, oriente a pessoa a abrir a Central de ajuda pelo botão ? no topo. Para problemas de acesso, valide em Restaurantes o nome, a Situação da cozinha e a quantidade de Usuários; se necessário, use Redefinir senha para liberar o administrador.",
+      },
     ],
     dica: "O backup manual gera um arquivo para download. Guarde a cópia fora do servidor; a cópia temporária do servidor não substitui esse arquivo.",
     relacionados: ["usuarios-permissoes", "problemas-comuns"],

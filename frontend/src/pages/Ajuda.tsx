@@ -34,7 +34,7 @@ function textoDoArtigo(artigo: ArtigoAjuda) {
     artigo.titulo,
     artigo.resumo,
     ...artigo.palavrasChave,
-    ...artigo.passos.flatMap((passo) => [passo.titulo, passo.texto]),
+    ...artigo.passos.flatMap((passo) => [passo.titulo, passo.onde, passo.texto]),
     artigo.dica ?? "",
     ...(artigo.erros ?? []).flatMap((erro) => [erro.pergunta, erro.resposta]),
   ].join(" ");
@@ -176,8 +176,15 @@ function Artigo({ artigo }: { artigo: ArtigoAjuda }) {
           {artigo.passos.map((passo, indice) => (
             <li key={passo.titulo} className="ajuda-passo">
               <span className="ajuda-passo__numero" aria-hidden="true">{indice + 1}</span>
-              <div>
+              <div className="ajuda-passo__conteudo">
                 <h3>{traduzir(passo.titulo)}</h3>
+                <p className="ajuda-passo__onde">
+                  <span className="ajuda-passo__onde-rotulo">
+                    <Icon name="map-pin" size={14} />
+                    {traduzir("Onde")}:
+                  </span>
+                  <span>{traduzir(passo.onde)}</span>
+                </p>
                 <p>{traduzir(passo.texto)}</p>
               </div>
             </li>

@@ -22,6 +22,8 @@ for (const largura of [320, 1440]) {
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Importar nota fiscal");
     await expect(page.locator(".ajuda-figura img")).toBeVisible();
     await expect(page.locator(".ajuda-passo")).toHaveCount(6);
+    await expect(page.locator(".ajuda-passo__onde")).toHaveCount(6);
+    await expect(page.locator(".ajuda-passo__onde").first()).toContainText("Menu lateral → Importar nota fiscal");
     await expect(page.getByText("Erros comuns", { exact: true })).toBeVisible();
 
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
@@ -69,6 +71,47 @@ test("plataforma vê o roteiro dela na central de ajuda", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Relatórios que viram decisão" })).toHaveCount(0);
   await expect(page.getByText("Painel da plataforma", { exact: true })).toBeVisible();
   await expect(page.getByText("Registrar consumo", { exact: true })).toHaveCount(0);
+
+  await page.goto("/ajuda/plataforma");
+  await expect(page.locator(".ajuda-passo")).toHaveCount(5);
+  await expect(page.locator(".ajuda-passo__onde")).toHaveCount(5);
+});
+
+test("todos os passos de todos os artigos mostram onde a ação é feita", async ({ page }) => {
+  await preparar(page);
+  const slugs = [
+    "como-funciona",
+    "primeiros-passos",
+    "estoque-catalogo",
+    "entrada-manual",
+    "nota-fiscal",
+    "consumo",
+    "desperdicio",
+    "balanco-fisico",
+    "relatorios-cmv",
+    "guia-dos-relatorios",
+    "rotina-de-relatorios",
+    "usuarios-permissoes",
+    "problemas-comuns",
+  ];
+
+  for (const slug of slugs) {
+    await page.goto(`/ajuda/${slug}`);
+    const passos = page.locator(".ajuda-passo");
+    const ondes = page.locator(".ajuda-passo__onde");
+    const total = await passos.count();
+    expect(total, slug).toBeGreaterThan(0);
+    expect(await ondes.count(), slug).toBe(total);
+    for (let indice = 0; indice < total; indice++) {
+      const texto = (await ondes.nth(indice).innerText()).trim();
+      expect(texto, `${slug} passo ${indice + 1}`).toMatch(/^Onde:\s*\S+/);
+      expect(texto.replace(/^Onde:\s*/, "").length, `${slug} passo ${indice + 1}`).toBeGreaterThan(15);
+    }
+  }
+
+  await page.setViewportSize({ width: 320, height: 900 });
+  await page.goto("/ajuda/nota-fiscal");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });
 
 test("relatórios têm guia, rotina de análise e prints próprios", async ({ page }) => {

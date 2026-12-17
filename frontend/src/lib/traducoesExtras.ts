@@ -60,7 +60,7 @@ export const extras:Record<string,[string,string]>={
  "Limpar busca e filtros":["Clear search and filters","Limpiar búsqueda y filtros"],"Não encontrou o que precisava?":["Didn't find what you needed?","¿No encontró lo que necesitaba?"],
  "Fale com o suporte e conte o que aconteceu. Se possível, envie uma captura da tela.":["Contact support and describe what happened. If possible, attach a screenshot.","Contacte al soporte y cuente qué ocurrió. Si es posible, envíe una captura de pantalla."],
  "Voltar para a central de ajuda":["Back to the help center","Volver al centro de ayuda"],"{0} min de leitura":["{0} min read","{0} min de lectura"],
- "1 passo":["1 step","1 paso"],"{0} passos":["{0} steps","{0} pasos"],"Passo a passo":["Step by step","Paso a paso"],"Dica":["Tip","Consejo"],"Erros comuns":["Common issues","Errores comunes"],
+ "Onde":["Where","Dónde"],"1 passo":["1 step","1 paso"],"{0} passos":["{0} steps","{0} pasos"],"Passo a passo":["Step by step","Paso a paso"],"Dica":["Tip","Consejo"],"Erros comuns":["Common issues","Errores comunes"],
  "Continue por aqui":["Continue here","Continúe por aquí"],"Ainda precisa de ajuda?":["Still need help?","¿Aún necesita ayuda?"],
  "Fale com o suporte do EstoQ e informe a tela, o horário e o que você tentou fazer.":["Contact EstoQ support and include the screen, time and what you tried.","Contacte al soporte de EstoQ e indique la pantalla, la hora y lo que intentó hacer."],
  "Este artigo não está disponível para o seu perfil":["This article is not available for your profile","Este artículo no está disponible para su perfil"],

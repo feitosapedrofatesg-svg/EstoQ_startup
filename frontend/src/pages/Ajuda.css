@@ -460,8 +460,12 @@
   font-size: var(--t-2);
 }
 
+.ajuda-passo__conteudo {
+  min-width: 0;
+}
+
 .ajuda-passo h3 {
-  margin: 4px 0 3px;
+  margin: 4px 0 6px;
   font-size: var(--t-3);
   font-weight: 600;
 }
@@ -471,6 +475,37 @@
   color: var(--muted);
   font-size: var(--t-2);
   line-height: 1.55;
+}
+
+.ajuda-passo .ajuda-passo__onde {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+  margin: 0 0 8px;
+  padding: 8px 10px;
+  border-left: 3px solid var(--accent-strong);
+  border-radius: 0 var(--r-sm) var(--r-sm) 0;
+  background: var(--surface-subtle);
+  color: var(--text);
+  font-size: var(--t-1);
+  line-height: 1.5;
+}
+
+.ajuda-passo__onde-rotulo {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+  color: var(--accent-strong);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.ajuda-passo__onde > span:last-child {
+  flex: 1 1 180px;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .ajuda-dica {

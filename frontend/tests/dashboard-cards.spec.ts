@@ -10,7 +10,12 @@ const DESTINOS = [
   { label: "Balanços pendentes", to: "/balanco", title: "Balanço físico" },
 ];
 
-async function prepararDashboard(page: Page, perfil = "ADMIN", zero = false) {
+const ALERTAS = [
+  { id: 1, tipo: "PROXIMO_VENCIMENTO", mensagem: "Lote L-000123 de Leite integral vence em 2 dias (2026-12-21).", dataGeracao: "2026-12-19T09:15:00", visualizado: false },
+  { id: 2, tipo: "DIFERENCA_ESTOQUE", mensagem: "Diferença no balanço de Queijo mussarela: faltam 0,350 KG.", dataGeracao: "2026-12-18T18:05:00", visualizado: false },
+];
+
+async function prepararDashboard(page: Page, perfil = "ADMIN", zero = false, alertas?: typeof ALERTAS) {
   const estado = await preparar(page, perfil);
   await page.route("**/api/dashboard/resumo**", route => route.fulfill({ json: {
     totalProdutosAtivos: zero ? 0 : 125, produtosEstoqueBaixo: zero ? 0 : 3,
@@ -20,9 +25,45 @@ async function prepararDashboard(page: Page, perfil = "ADMIN", zero = false) {
     diasFaturamentoPendentes: 0, receitaPorPeriodo: false, valorDesperdicioPeriodo: 0,
     perdasNaoExplicadasPeriodo: 0, valorAjustesPositivosBalancos: 0, diferencaCmvParaMeta: -20,
   } }));
+  if (alertas) {
+    await page.route("**/api/alertas**", route => {
+      const url = new URL(route.request().url());
+      if (url.pathname === "/api/alertas/abertos") return route.fulfill({ json: alertas.length });
+      if (url.pathname === "/api/alertas") return route.fulfill({ json: alertas });
+      return route.fulfill({ json: {} });
+    });
+  }
   await page.goto("/dashboard");
   return estado;
 }
+
+for (const width of [320, 1024]) {
+  test(`Precisa de atenção segue a leitura da Central de alertas em ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await prepararDashboard(page, "ADMIN", false, ALERTAS);
+    const item = page.locator(".alert-list__item").first();
+    const tipo = await item.locator(".badge").boundingBox();
+    const corpo = await item.locator(".alert-list__body").boundingBox();
+    const acao = await item.getByRole("button", { name: "Marcar como visto" }).boundingBox();
+    expect(tipo!.y + tipo!.height).toBeLessThanOrEqual(corpo!.y);
+    expect(acao!.x).toBeGreaterThanOrEqual(corpo!.x + corpo!.width);
+    expect(corpo!.width).toBeGreaterThanOrEqual(120);
+    expect(acao!.height).toBeGreaterThanOrEqual(44);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  });
+}
+
+test("Precisa de atenção mantém tipo, texto e ação na mesma linha em 1440px", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await prepararDashboard(page, "ADMIN", false, ALERTAS);
+  const item = page.locator(".alert-list__item").first();
+  const tipo = await item.locator(".badge").boundingBox();
+  const corpo = await item.locator(".alert-list__body").boundingBox();
+  const acao = await item.getByRole("button", { name: "Marcar como visto" }).boundingBox();
+  expect(tipo!.x + tipo!.width).toBeLessThanOrEqual(corpo!.x);
+  expect(corpo!.x + corpo!.width).toBeLessThanOrEqual(acao!.x);
+  expect(corpo!.width).toBeGreaterThanOrEqual(180);
+});
 
 for (const width of [320, 1440]) {
   test(`ADMIN abre os seis cards do Dashboard em ${width}px`, async ({ page }) => {

@@ -932,6 +932,57 @@ code {
   gap: 12px;
 }
 
+/* Em cards estreitos, a lista segue a leitura da Central de alertas:
+   tipo em uma linha, mensagem e horário juntos e ação à direita. */
+.card__body:has(.alert-list) {
+  container-type: inline-size;
+}
+
+@container (max-width: 480px) {
+  .alert-list {
+    gap: 0;
+  }
+
+  .alert-list__item {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "tipo tipo"
+      "texto acao";
+    align-items: start;
+    gap: 6px 10px;
+    padding: 14px 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .alert-list__item:first-child {
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  .alert-list__item > .badge {
+    grid-area: tipo;
+    justify-self: start;
+  }
+
+  .alert-list__body {
+    grid-area: texto;
+    min-width: 0;
+  }
+
+  .alert-list__body p:first-child {
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+  }
+
+  .alert-list__item > .link-btn {
+    grid-area: acao;
+    align-self: start;
+    min-height: 44px;
+    padding: 6px 8px;
+    white-space: nowrap;
+  }
+}
+
 .link-btn {
   padding: 6px 8px;
 }

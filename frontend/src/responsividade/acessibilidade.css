@@ -6,6 +6,10 @@
 }
 
 @media (any-pointer: coarse) {
+  .login__back {
+    min-height: 44px;
+  }
+
   .btn--sm {
     min-height: 44px;
     padding-inline: 14px;

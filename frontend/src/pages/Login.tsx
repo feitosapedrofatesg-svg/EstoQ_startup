@@ -58,7 +58,7 @@ export function Login() {
 
   return (
     <div className="login login--page">
-      <div className="login__side">
+      <Link to="/" className="login__side" aria-label={traduzir("Voltar ao site")}>
         <video
           className="login__video"
           src="/login-kitchen.mp4"
@@ -70,12 +70,16 @@ export function Login() {
           aria-hidden="true"
           tabIndex={-1}
         />
+        <span className="login__back" aria-hidden="true">
+          <Icon name="chevron-left" size={16} />
+          {traduzir("Voltar ao site")}
+        </span>
         <div className="login__message">
           <p className="login__message-title">{" "}{traduzir("Menos desperdício, mais lucro.")}{" "}</p>
           <p className="login__message-copy">{" "}{traduzir("O estoque e o CMV da sua cozinha em um só lugar.")}{" "}</p>
           <p className="login__message-brand">{" "}{traduzir("estoQ · feito para quem cozinha de verdade")}{" "}</p>
         </div>
-      </div>
+      </Link>
 
       <main className="login__panel">
         <form className="login__form" onSubmit={submit} noValidate>

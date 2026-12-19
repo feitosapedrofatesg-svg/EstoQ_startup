@@ -1,4 +1,5 @@
 export const extras:Record<string,[string,string]>={
+ "Voltar ao site":["Back to site","Volver al sitio"],
  "Opções da coluna {0}":["{0} column options","Opciones de la columna {0}"],"Filtro aplicado":["Filter applied","Filtro aplicado"],
  "Ordenação":["Sort order","Ordenación"],"Ordenar de A a Z":["Sort A to Z","Ordenar de A a Z"],"Ordenar de Z a A":["Sort Z to A","Ordenar de Z a A"],
  "Do menor para o maior":["Lowest to highest","De menor a mayor"],"Do maior para o menor":["Highest to lowest","De mayor a menor"],

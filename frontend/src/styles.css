@@ -1706,6 +1706,48 @@ a:hover {
   background: var(--ink);
 }
 
+.login--page a.login__side {
+  color: inherit;
+  text-decoration: none;
+}
+
+.login--page a.login__side:hover {
+  text-decoration: none;
+}
+
+.login--page a.login__side:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: -4px;
+  box-shadow: none;
+}
+
+.login__back {
+  position: absolute;
+  z-index: 2;
+  top: 24px;
+  left: 24px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 40px;
+  padding: 0 14px 0 8px;
+  border: 1px solid rgb(255 255 255 / 35%);
+  border-radius: 999px;
+  background: rgb(10 13 20 / 56%);
+  color: #fff;
+  font-size: var(--t-1);
+  font-weight: 500;
+  line-height: 1;
+  backdrop-filter: blur(8px);
+  transition: background 160ms ease, border-color 160ms ease;
+}
+
+.login--page a.login__side:hover .login__back,
+.login--page a.login__side:focus-visible .login__back {
+  background: rgb(10 13 20 / 82%);
+  border-color: rgb(255 255 255 / 65%);
+}
+
 .login--page .login__message {
   color: #fff;
   background: linear-gradient(transparent, rgb(10 13 20 / 78%));

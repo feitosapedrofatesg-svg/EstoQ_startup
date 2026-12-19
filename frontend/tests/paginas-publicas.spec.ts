@@ -75,6 +75,22 @@ for (const largura of [320, 1440]) {
   });
 }
 
+for (const largura of [320, 1440]) {
+  test(`vídeo da tela de login volta ao site em ${largura}px`, async ({ page }) => {
+    await preparar(page);
+    await page.route("**/api/auth/me", route => route.fulfill({ status: 401, json: {} }));
+    await page.setViewportSize({ width: largura, height: 900 });
+    await page.goto("/login");
+    const voltar = page.getByRole("link", { name: "Voltar ao site", exact: true });
+    await expect(voltar).toHaveAttribute("href", "/");
+    await expect(page.locator(".login__back")).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    await page.locator(".login__video").click({ position: { x: 250, y: 70 } });
+    await expect(page).toHaveURL(/\/$/);
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("Menos desperdício");
+  });
+}
+
 test("página de privacidade também fica disponível durante uma sessão", async ({ page }) => {
   await preparar(page);
   await page.goto("/dashboard");

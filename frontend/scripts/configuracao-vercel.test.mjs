@@ -38,3 +38,17 @@ test("homologacao rejeita API de produção e URLs inválidas para o proxy", () 
     assert.throws(() => criarConfiguracao({ ESTOQ_AMBIENTE: "homologacao", ESTOQ_API_ORIGIN: api }));
   }
 });
+
+test("service worker e manifesto ficam atualizáveis nos dois ambientes", () => {
+  for (const variaveis of [
+    { VERCEL_GIT_COMMIT_REF: "main", VERCEL_ENV: "production" },
+    { VERCEL_GIT_COMMIT_REF: "homologacao", VERCEL_ENV: "production", ESTOQ_API_ORIGIN: "https://backend-teste.onrender.com" },
+  ]) {
+    const { headers } = criarConfiguracao(variaveis);
+    const sw = headers.find(h => h.source === "/sw.js");
+    const manifesto = headers.find(h => h.source === "/manifest.webmanifest");
+    assert.equal(sw?.headers.find(h => h.key === "Cache-Control")?.value, "public, max-age=0, must-revalidate");
+    assert.equal(manifesto?.headers.find(h => h.key === "Content-Type")?.value, "application/manifest+json; charset=utf-8");
+    assert.equal(manifesto?.headers.find(h => h.key === "Cache-Control")?.value, "public, max-age=0, must-revalidate");
+  }
+});

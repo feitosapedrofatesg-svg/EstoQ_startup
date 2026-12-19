@@ -2,6 +2,25 @@
   .mini-cal__week button {
     height: 44px;
   }
+
+  .public-page__header {
+    gap: 10px 12px;
+  }
+
+  .public-page__header > a:first-child img {
+    width: 112px;
+    height: auto;
+  }
+
+  .public-page__header-acoes {
+    gap: 6px;
+  }
+
+  .public-page__header .btn {
+    padding: 0 12px;
+    font-size: var(--t-1);
+  }
+
   .main__inner {
     padding-left: max(10px, env(safe-area-inset-left, 0px));
     padding-right: max(10px, env(safe-area-inset-right, 0px));
@@ -148,3 +167,14 @@
   }
 }
 
+
+@media (max-width: 370px) {
+  .public-page__header .instalar-app__btn {
+    width: 44px;
+    padding: 0;
+  }
+
+  .public-page__header .instalar-app__btn .instalar-app__rotulo {
+    display: none;
+  }
+}

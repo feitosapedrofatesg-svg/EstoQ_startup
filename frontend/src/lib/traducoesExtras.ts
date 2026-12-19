@@ -74,5 +74,22 @@ export const extras:Record<string,[string,string]>={
  "Documentos":["Documents","Documentos"],"Documentos disponíveis em português (Brasil). A consulta não solicita novo aceite.":["Documents are available in Brazilian Portuguese. Viewing them does not require a new acceptance.","Los documentos están disponibles en portugués (Brasil). La consulta no solicita una nueva aceptación."],
  "O maior benefício do EstoQ":["The biggest benefit of EstoQ","El mayor beneficio de EstoQ"],"Relatórios que viram decisão":["Reports that drive decisions","Informes que impulsan decisiones"],
  "CMV, faturamento, consumo, desperdício e reposição no mesmo lugar. Entenda cada bloco e monte sua rotina de análise.":["CMV, revenue, consumption, waste and restock in one place. Understand each block and build your analysis routine.","CMV, facturación, consumo, desperdicio y reposición en un solo lugar. Entienda cada bloque y arme su rutina de análisis."],
- "Ver guia dos relatórios":["See the reports guide","Ver la guía de informes"]
+ "Ver guia dos relatórios":["See the reports guide","Ver la guía de informes"],
+ "Baixar atalho":["Download shortcut","Descargar acceso directo"],
+ "Aplicativo instalado":["App installed","Aplicación instalada"],
+ "Atalho do estoQ":["estoQ shortcut","Acceso directo de estoQ"],
+ "Abra o estoQ como aplicativo no celular ou no PC.":["Open estoQ as an app on your phone or computer.","Abra estoQ como aplicación en el celular o en el PC."],
+ "Instalar o estoQ":["Install estoQ","Instalar estoQ"],
+ "No iPhone ou iPad (Safari):":["On iPhone or iPad (Safari):","En iPhone o iPad (Safari):"],
+ "Toque em Compartilhar (o ícone com uma seta para cima).":["Tap Share (the icon with an upward arrow).","Toque en Compartir (el ícono con una flecha hacia arriba)."],
+ "Escolha “Adicionar à Tela de Início”.":["Choose “Add to Home Screen”.","Elija “Agregar a pantalla de inicio”."],
+ "Confirme em “Adicionar”.":["Confirm with “Add”.","Confirme en “Agregar”."],
+ "No Android (Chrome):":["On Android (Chrome):","En Android (Chrome):"],
+ "Abra o menu ⋮ (três pontos).":["Open the ⋮ menu (three dots).","Abra el menú ⋮ (tres puntos)."],
+ "Toque em “Instalar app” ou “Adicionar à tela inicial”.":["Tap “Install app” or “Add to Home screen”.","Toque “Instalar app” o “Agregar a la pantalla principal”."],
+ "Confirme em “Instalar”.":["Confirm with “Install”.","Confirme en “Instalar”."],
+ "No computador (Chrome ou Edge):":["On your computer (Chrome or Edge):","En la computadora (Chrome o Edge):"],
+ "Clique no ícone de instalação na barra de endereços ou abra o menu ⋮.":["Click the install icon in the address bar or open the ⋮ menu.","Haga clic en el ícono de instalación de la barra de direcciones o abra el menú ⋮."],
+ "Escolha “Instalar estoQ” ou “Instalar aplicativo”.":["Choose “Install estoQ” or “Install app”.","Elija “Instalar estoQ” o “Instalar aplicación”."],
+ "O atalho abre o estoQ em uma janela própria. Seu acesso e seus dados continuam os mesmos.":["The shortcut opens estoQ in its own window. Your login and data stay the same.","El acceso directo abre estoQ en su propia ventana. Su sesión y sus datos siguen siendo los mismos."]
 };

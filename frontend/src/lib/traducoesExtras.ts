@@ -1,6 +1,8 @@
 export const extras:Record<string,[string,string]>={
  "Voltar ao site":["Back to site","Volver al sitio"],
  "Opções da coluna {0}":["{0} column options","Opciones de la columna {0}"],"Filtro aplicado":["Filter applied","Filtro aplicado"],
+ "Ordenar e filtrar":["Sort and filter","Ordenar y filtrar"],"Ordenado por {0}":["Sorted by {0}","Ordenado por {0}"],"Ordem padrão":["Default order","Orden por defecto"],
+ "1 filtro ativo":["1 active filter","1 filtro activo"],"{0} filtros ativos":["{0} active filters","{0} filtros activos"],
  "Ordenação":["Sort order","Ordenación"],"Ordenar de A a Z":["Sort A to Z","Ordenar de A a Z"],"Ordenar de Z a A":["Sort Z to A","Ordenar de Z a A"],
  "Do menor para o maior":["Lowest to highest","De menor a mayor"],"Do maior para o menor":["Highest to lowest","De mayor a menor"],
  "Buscar opções de {0}":["Search {0} options","Buscar opciones de {0}"],"Buscar opção…":["Search options…","Buscar opción…"],

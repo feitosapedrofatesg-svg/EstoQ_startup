@@ -33,7 +33,16 @@ async function prepararTabelas(page: Page, tela: "estoque" | "catalogo") {
   return consultas;
 }
 
+async function abrirPainelColunas(page: Page) {
+  const painel = page.locator(".table-colunas-mobile:visible");
+  if (!(await painel.count())) return;
+  const toggle = painel.locator(".table-colunas-mobile__toggle");
+  if ((await toggle.getAttribute("aria-expanded")) !== "true") await toggle.click();
+  await expect(toggle).toHaveAttribute("aria-expanded", "true");
+}
+
 async function abrirColuna(page: Page, nome: string) {
+  await abrirPainelColunas(page);
   await page.getByRole("button", { name: `Opções da coluna ${nome}`, exact: true }).click();
   const menu = page.getByRole("dialog", { name: `Opções da coluna ${nome}`, exact: true });
   await expect(menu).toBeVisible();
@@ -98,3 +107,72 @@ for (const tela of ["estoque", "catalogo"] as const) {
     await expect(page.getByRole("dialog")).toHaveCount(0);
   });
 }
+
+for (const tela of ["estoque", "catalogo"] as const) {
+  for (const largura of [320, 390]) test(`${tela}: opções das colunas ficam recolhidas e abrem em grade sem estourar em ${largura}px`, async ({ page }) => {
+    await page.setViewportSize({ width: largura, height: 1000 });
+    await prepararTabelas(page, tela);
+    const painel = page.locator(".table-colunas-mobile");
+    const toggle = painel.locator(".table-colunas-mobile__toggle");
+    await expect(painel).toBeVisible();
+    await expect(toggle).toHaveAttribute("aria-expanded", "false");
+    await expect(toggle).toContainText("Ordenar e filtrar");
+    await expect(painel.locator(".table-colunas-mobile__painel")).toBeHidden();
+    expect((await painel.boundingBox())!.height).toBeLessThanOrEqual(64);
+    await toggle.click();
+    await expect(toggle).toHaveAttribute("aria-expanded", "true");
+    const botoes = painel.locator(".table-colunas-mobile__grade .coluna-menu__botao");
+    await expect(botoes).toHaveCount(tela === "estoque" ? 7 : 6);
+    for (const caixa of await botoes.evaluateAll(lista => lista.map(b => {
+      const r = b.getBoundingClientRect();
+      return { w: r.width, h: r.height, x: r.x, direita: r.right, overflow: b.scrollWidth - b.clientWidth };
+    }))) {
+      expect(caixa.h).toBeGreaterThanOrEqual(44);
+      expect(caixa.w).toBeGreaterThanOrEqual(100);
+      expect(caixa.x).toBeGreaterThanOrEqual(0);
+      expect(caixa.direita).toBeLessThanOrEqual(largura);
+      expect(caixa.overflow).toBeLessThanOrEqual(1);
+    }
+    const situacao = await abrirColuna(page, "Situação");
+    await situacao.getByRole("button", { name: tela === "estoque" ? "Vencido" : "Inativos", exact: true }).click();
+    await expect(page.locator("tbody tr")).toHaveCount(1);
+    await expect(page.locator("tbody tr").first()).toContainText(tela === "estoque" ? "Produto 005" : "Produto 061");
+    await expect(toggle).toContainText("1 filtro ativo");
+    await expect(painel.locator(".coluna-menu__botao--filtrado")).toHaveCount(1);
+    await toggle.click();
+    await expect(toggle).toHaveAttribute("aria-expanded", "false");
+    await expect(painel.locator(".table-colunas-mobile__painel")).toBeHidden();
+    await expect(toggle).toContainText("1 filtro ativo");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
+  });
+}
+
+test("movimentacoes: painel de ordenação e filtros recolhe, abre e mantém o resumo no celular", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 1000 });
+  await preparar(page);
+  await page.route("**/api/movimentacoes**", route => route.fulfill({ json: [
+    { id: 1, tipo: "ENTRADA", dataHora: "2026-12-15T15:46:00", usuarioId: 1, usuarioNome: "Responsável A",
+      produtoId: 1, produtoNome: "Produto 001", loteId: 1, loteCodigo: "LOTE-1", quantidade: 5, unidadeMedida: "UN",
+      valorTotalPago: 50, observacao: "Compra de teste" },
+  ] }));
+  await page.goto("/movimentacoes");
+  await expect(page.locator("tbody tr").first()).toContainText("Compra de teste");
+  const painel = page.locator(".table-colunas-mobile");
+  const toggle = painel.locator(".table-colunas-mobile__toggle");
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  await expect(toggle).toContainText("Ordenado por Quando");
+  await toggle.click();
+  await expect(toggle).toHaveAttribute("aria-expanded", "true");
+  const botoes = painel.locator(".table-colunas-mobile__grade .coluna-menu__botao");
+  await expect(botoes).toHaveCount(8);
+  await expect(botoes.filter({ hasText: "Quantidade" })).toBeVisible();
+  await toggle.click();
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  await expect(painel.locator(".table-colunas-mobile__painel")).toBeHidden();
+  const tipo = await abrirColuna(page, "Tipo");
+  await tipo.getByRole("button", { name: "Entrada", exact: true }).click();
+  await expect(page.locator("tbody tr")).toHaveCount(1);
+  await expect(toggle).toContainText("1 filtro ativo");
+  await expect(painel.locator(".coluna-menu__botao--filtrado")).toHaveCount(1);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
+});

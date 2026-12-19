@@ -67,11 +67,16 @@ export function MenuColuna({ nome, opcoes }: { nome: string; opcoes: OpcoesColun
   const normalizar = (valor: string) => valor.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLocaleLowerCase();
   const visiveis = filtro?.opcoes.filter(opcao => !opcao.valor || normalizar(opcao.nome).includes(normalizar(busca))) ?? [];
   return <>
-    <button type="button" ref={botao} className={`coluna-menu__botao ${filtrando ? "coluna-menu__botao--filtrado" : ""}`}
+    <button type="button" ref={botao} className={`coluna-menu__botao ${opcoes.direcao ? "coluna-menu__botao--ordenado" : ""} ${filtrando ? "coluna-menu__botao--filtrado" : ""}`}
       aria-label={t("Opções da coluna {0}", { 0: nome })} aria-haspopup="dialog" aria-expanded={aberto} aria-controls={aberto ? id : undefined}
       onClick={() => { setBusca(""); setAberto(valor => !valor); }} onKeyDown={e => { if (e.key === "ArrowDown") { e.preventDefault(); setAberto(true); } }}>
-      <span>{nome}</span>{opcoes.direcao && <span aria-hidden="true">{opcoes.direcao === "asc" ? "↑" : "↓"}</span>}
-      {filtrando && <span className="coluna-menu__indicador" aria-label={t("Filtro aplicado")} />}
+      <span className="coluna-menu__nome">{nome}</span>
+      {(opcoes.direcao || filtrando) && (
+        <span className="coluna-menu__estado">
+          {opcoes.direcao && <span aria-hidden="true">{opcoes.direcao === "asc" ? "↑" : "↓"}</span>}
+          {filtrando && <span className="coluna-menu__indicador" aria-label={t("Filtro aplicado")} />}
+        </span>
+      )}
       <Icon name="chevron-down" size={14} />
     </button>
     {aberto && createPortal(<div ref={painel} id={id} className="coluna-menu__painel" role="dialog" aria-label={t("Opções da coluna {0}", { 0: nome })} style={posicao}>

@@ -1,6 +1,6 @@
 import { traduzir } from "../../lib/i18n";
 import { mensagemErro } from "../../lib/api";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { useFetch } from "../../lib/hooks";
 import { api, ApiError } from "../../lib/api";
 import { fmtNum, hojeISO } from "../../lib/format";
@@ -11,6 +11,7 @@ import { ITENS_POR_PAGINA, Paginacao } from "../Paginacao";
 import { PainelQuantidade } from "./PainelQuantidade";
 import { imprimirConsumo } from "./ImprimirConsumo";
 import { TextoPorToque } from "./TextoPorToque";
+import { Icon } from "../Icon";
 
 interface Escolha { quantidade: number; loteId: string; versionLote: number | null; saldoLote: number | null; observacao: string }
 interface ItemConferencia extends Escolha { produto: EstoqueDTO }
@@ -24,6 +25,8 @@ export function ConsumoRapido({ produtoInicial, onDone }: { produtoInicial: stri
   const [busca, setBusca] = useState("");
   const [categoria, setCategoria] = useState("");
   const [somenteSelecionados, setSomenteSelecionados] = useState(false);
+  const [categoriasAberto, setCategoriasAberto] = useState(false);
+  const idCategorias = useId();
   const [paginaProdutos, setPaginaProdutos] = useState(0);
   const [tamanhoProdutos, setTamanhoProdutos] = useState(ITENS_POR_PAGINA);
   const [painel, setPainel] = useState<EstoqueDTO | null>(null);
@@ -105,10 +108,25 @@ export function ConsumoRapido({ produtoInicial, onDone }: { produtoInicial: stri
     {(erro || error) && <p className="alertbanner alertbanner--bad" role="alert">{erro || error}</p>}
     <TextoPorToque id="consumo-busca" label={traduzir("Buscar produto")} placeholder={traduzir("Buscar produto…")} value={busca} onValue={valor => { setBusca(valor); setPaginaProdutos(0); }}
       hint={traduzir("Toque duas vezes para digitar. Você também pode escolher pela categoria.")} />
-    <div className="consumo-categorias" aria-label={traduzir("Filtrar por categoria")}>
-      {["", ...categorias].map(nome => <Button key={nome} size="sm" variant={categoria === nome ? "accent" : "outline"}
-        aria-pressed={categoria === nome} onClick={() => { setCategoria(nome); setPaginaProdutos(0); }}>{nome || traduzir("Todas")}</Button>)}
-      {busca && <Button size="sm" variant="ghost" onClick={() => { setBusca(""); setPaginaProdutos(0); }}>{" "}{traduzir("Limpar busca")}{" "}</Button>}
+    <div className="consumo-filtro-categorias-area">
+      <div className={`consumo-filtro-categorias${categoriasAberto ? " consumo-filtro-categorias--aberto" : ""}`}>
+        <button type="button" className="consumo-filtro-categorias__toggle" aria-expanded={categoriasAberto} aria-controls={idCategorias}
+          onClick={() => setCategoriasAberto(aberto => !aberto)}>
+          <span className="consumo-filtro-categorias__icone" aria-hidden="true"><Icon name="tags" size={18} /></span>
+          <span className="consumo-filtro-categorias__texto">
+            <strong>{traduzir("Categoria")}</strong>
+            <span className="consumo-filtro-categorias__resumo">{categoria || traduzir("Todas as categorias")}</span>
+          </span>
+          <Icon name="chevron-down" size={18} className="consumo-filtro-categorias__seta" />
+        </button>
+        <div id={idCategorias} className="consumo-filtro-categorias__corpo">
+          <div className="consumo-categorias" role="group" aria-label={traduzir("Filtrar por categoria")}>
+            {["", ...categorias].map(nome => <Button key={nome} size="sm" variant={categoria === nome ? "accent" : "outline"}
+              aria-pressed={categoria === nome} onClick={() => { setCategoria(nome); setPaginaProdutos(0); setCategoriasAberto(false); }}>{nome || traduzir("Todas")}</Button>)}
+          </div>
+        </div>
+      </div>
+      {busca && <Button className="consumo-categorias__limpar" size="sm" variant="ghost" onClick={() => { setBusca(""); setPaginaProdutos(0); }}>{" "}{traduzir("Limpar busca")}{" "}</Button>}
     </div>
     <Checkbox label={traduzir("Somente selecionados")} checked={somenteSelecionados} onChange={valor => { setSomenteSelecionados(valor); setPaginaProdutos(0); }} />
     {loading && !estoque ? <p className="muted">{" "}{traduzir("Carregando…")}{" "}</p> : !visiveis.length ? <EmptyState title={traduzir("Nenhum produto encontrado")} text={traduzir("Troque a categoria ou limpe a busca.")} /> :

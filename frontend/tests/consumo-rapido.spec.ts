@@ -238,3 +238,57 @@ test("impressão trata nomes como texto e conserva linhas entre páginas", async
   expect(await popup.locator("tbody tr").first().evaluate(el => getComputedStyle(el).breakInside)).toBe("avoid");
   expect(await popup.locator("thead").evaluate(el => getComputedStyle(el).display)).toBe("table-header-group");
 });
+
+for (const largura of [320, 390]) {
+  test(`categorias ficam agrupadas em painel recolhível e filtram sem estourar em ${largura}px`, async ({ page }) => {
+    await page.setViewportSize({ width: largura, height: 1000 });
+    await abrir(page);
+    const painel = page.locator(".consumo-filtro-categorias");
+    const toggle = painel.locator(".consumo-filtro-categorias__toggle");
+    await expect(toggle).toHaveAttribute("aria-expanded", "false");
+    await expect(toggle).toContainText("Categoria");
+    await expect(toggle).toContainText("Todas as categorias");
+    await expect(painel.locator(".consumo-categorias")).toBeHidden();
+    expect((await painel.boundingBox())!.height).toBeLessThanOrEqual(64);
+    await toggle.click();
+    await expect(toggle).toHaveAttribute("aria-expanded", "true");
+    const botoes = painel.locator(".consumo-categorias .btn");
+    await expect(botoes).toHaveCount(3);
+    for (const caixa of await botoes.evaluateAll(lista => lista.map(b => {
+      const r = b.getBoundingClientRect();
+      return { w: r.width, h: r.height, x: r.x, direita: r.right, overflow: b.scrollWidth - b.clientWidth };
+    }))) {
+      expect(caixa.h).toBeGreaterThanOrEqual(44);
+      expect(caixa.w).toBeGreaterThanOrEqual(100);
+      expect(caixa.x).toBeGreaterThanOrEqual(0);
+      expect(caixa.direita).toBeLessThanOrEqual(largura);
+      expect(caixa.overflow).toBeLessThanOrEqual(1);
+    }
+    await painel.getByRole("button", { name: "Proteínas", exact: true }).click();
+    await expect(toggle).toHaveAttribute("aria-expanded", "false");
+    await expect(toggle).toContainText("Proteínas");
+    await expect(painel.locator(".consumo-categorias")).toBeHidden();
+    await expect(page.getByRole("region", { name: "Arroz", exact: true })).toHaveCount(0);
+    await expect(page.getByRole("region", { name: "Ovos", exact: true })).toBeVisible();
+    await toggle.click();
+    await painel.getByRole("button", { name: "Todas", exact: true }).click();
+    await expect(toggle).toContainText("Todas as categorias");
+    await expect(page.getByRole("region", { name: "Arroz", exact: true })).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
+  });
+}
+
+test("categorias continuam em linha visível no desktop", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await abrir(page);
+  await expect(page.locator(".consumo-filtro-categorias__toggle")).toBeHidden();
+  const botoes = page.locator(".consumo-categorias .btn");
+  await expect(botoes).toHaveCount(3);
+  const topos = await botoes.evaluateAll(lista => lista.map(b => Math.round(b.getBoundingClientRect().top)));
+  expect(new Set(topos).size).toBe(1);
+  await page.getByRole("button", { name: "Proteínas", exact: true }).click();
+  await expect(page.getByRole("region", { name: "Ovos", exact: true })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Arroz", exact: true })).toHaveCount(0);
+  await page.getByRole("button", { name: "Todas", exact: true }).click();
+  await expect(page.getByRole("region", { name: "Arroz", exact: true })).toBeVisible();
+});

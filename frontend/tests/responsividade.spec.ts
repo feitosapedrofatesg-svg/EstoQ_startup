@@ -106,6 +106,32 @@ for (const largura of [320, 390, 720, 768, 1024, 1180, 1440]) {
   });
 }
 
+for (const largura of [320, 390]) {
+  test(`CMV do período mantém os valores inteiros em uma linha em ${largura}px`, async ({ page }) => {
+    await page.setViewportSize({ width: largura, height: 900 });
+    await prepararTelas(page);
+    await page.goto("/relatorios");
+    await page.locator(".cmv-table-cols").waitFor();
+    const valores = await page.locator(".cmv-table-cols").evaluate(cols => {
+      const tabelas = [...cols.querySelectorAll("table")];
+      return {
+        tabelasCabem: tabelas.every(t => t.scrollWidth <= Math.ceil(t.getBoundingClientRect().width) + 1),
+        celulas: [...cols.querySelectorAll<HTMLElement>("td:last-child")].map(td => {
+          const intervalo = document.createRange();
+          intervalo.selectNodeContents(td);
+          const linhas = [...intervalo.getClientRects()].filter(r => r.width > 0 && r.height > 0);
+          return { texto: td.textContent?.trim() ?? "", linhas: linhas.length };
+        }),
+      };
+    });
+    expect(valores.tabelasCabem, "As tabelas do CMV não devem estourar a largura do card").toBe(true);
+    expect(valores.celulas).toHaveLength(10);
+    for (const valor of valores.celulas) {
+      expect(valor.linhas, `${valor.texto} não deve quebrar entre linhas`).toBe(1);
+    }
+  });
+}
+
 for (const largura of [320, 390, 768, 1024]) {
   test(`login, cadastro e plataforma cabem em ${largura}px`, async ({ page }) => {
     test.setTimeout(60000);

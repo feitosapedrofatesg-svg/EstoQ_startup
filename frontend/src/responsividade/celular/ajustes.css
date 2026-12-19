@@ -125,8 +125,26 @@
     scroll-margin-top: 220px;
   }
 
+  .cmv-table-cols {
+    gap: 12px;
+  }
+
   .cmv-table-cols td {
+    padding: 10px 0;
+  }
+
+  /* Rótulo ocupa a sobra da linha; o valor fica sempre inteiro à direita. */
+  .cmv-table-cols td:first-child {
+    width: 100%;
+    padding-right: 12px;
     overflow-wrap: anywhere;
+  }
+
+  .cmv-table-cols td:last-child {
+    overflow-wrap: normal;
+    white-space: nowrap;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
   }
 }
 
